@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amazon US — Guia para Iniciantes</title>
+  <style>
+    :root {
+      --orange: #FF9900;
+      --orange-dark: #e47911;
+      --blue: #232F3E;
+      --blue-light: #37475A;
+      --teal: #00A8CC;
+      --green: #067D62;
+      --red: #CC0C39;
+      --bg: #F3F4F6;
+      --white: #ffffff;
+      --gray: #6B7280;
+      --gray-light: #E5E7EB;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: #1F2937;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: var(--blue);
+      color: white;
+      padding: 0 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,.4);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -.5px;
+    }
+    .logo span { color: var(--orange); }
+    .progress-bar {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: .8rem;
+      color: #aaa;
+    }
+    .progress-track {
+      width: 160px;
+      height: 6px;
+      background: var(--blue-light);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--orange);
+      border-radius: 99px;
+      transition: width .4s ease;
+    }
+
+    /* ── NAV TABS ── */
+    .tabs {
+      background: var(--blue-light);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0;
+    }
+    .tab-btn {
+      flex-shrink: 0;
+      padding: .75rem 1.2rem;
+      border: none;
+      background: transparent;
+      color: #ccc;
+      cursor: pointer;
+      font-size: .85rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      transition: all .2s;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: white; background: rgba(255,255,255,.05); }
+    .tab-btn.active {
+      color: var(--orange);
+      border-bottom-color: var(--orange);
+      background: rgba(255,153,0,.08);
+    }
+    .tab-btn .num {
+      background: var(--blue);
+      color: var(--orange);
+      font-size: .7rem;
+      font-weight: 700;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tab-btn.done .num {
+      background: var(--green);
+      color: white;
+    }
+
+    /* ── MAIN ── */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    /* ── SECTION ── */
+    .section { display: none; animation: fadeIn .3s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-hero {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue-light) 100%);
+      color: white;
+      border-radius: 16px;
+      padding: 2.5rem 3rem;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .section-hero::after {
+      content: attr(data-emoji);
+      position: absolute;
+      right: 2rem; top: 50%;
+      transform: translateY(-50%);
+      font-size: 6rem;
+      opacity: .15;
+    }
+    .section-hero h1 { font-size: 1.9rem; margin-bottom: .5rem; }
+    .section-hero p { color: #ccc; max-width: 600px; line-height: 1.6; }
+
+    /* ── CARDS GRID ── */
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+      border: 1px solid var(--gray-light);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.1); }
+
+    .card-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+    }
+    .card h3 { font-size: 1rem; margin-bottom: .5rem; }
+    .card p { font-size: .875rem; color: var(--gray); line-height: 1.55; }
+
+    /* ── TIP BOX ── */
+    .tip {
+      border-left: 4px solid var(--orange);
+      background: #FFF8EE;
+      border-radius: 0 8px 8px 0;
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+      font-size: .875rem;
+      line-height: 1.6;
+    }
+    .tip strong { color: var(--orange-dark); }
+
+    .tip.green { border-color: var(--green); background: #EDFAF6; }
+    .tip.green strong { color: var(--green); }
+    .tip.red { border-color: var(--red); background: #FFF0F3; }
+    .tip.red strong { color: var(--red); }
+    .tip.blue { border-color: var(--teal); background: #EEF9FC; }
+    .tip.blue strong { color: var(--teal); }
+
+    /* ── CHECKLIST ── */
+    .checklist { list-style: none; display: flex; flex-direction: column; gap: .6rem; margin: 1rem 0; }
+    .checklist li {
+      display: flex; align-items: flex-start; gap: .75rem;
+      font-size: .9rem; line-height: 1.5;
+      padding: .75rem 1rem;
+      background: white;
+      border-radius: 8px;
+      border: 1px solid var(--gray-light);
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .checklist li:hover { background: #FFFBF5; }
+    .checklist li.checked { background: #F0FDF8; border-color: #A7F3D0; }
+    .check-box {
+      flex-shrink: 0;
+      width: 20px; height: 20px;
+      border: 2px solid #D1D5DB;
+      border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s;
+      margin-top: 1px;
+    }
+    .checklist li.checked .check-box {
+      background: var(--green);
+      border-color: var(--green);
+      color: white;
+      font-size: .75rem;
+    }
+
+    /* ── STEP TIMELINE ── */
+    .timeline { position: relative; padding-left: 2.5rem; margin: 1.5rem 0; }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 10px; top: 0; bottom: 0;
+      width: 2px;
+      background: var(--gray-light);
+    }
+    .timeline-step { position: relative; margin-bottom: 1.5rem; }
+    .timeline-step::before {
+      content: attr(data-n);
+      position: absolute;
+      left: -2.5rem;
+      width: 22px; height: 22px;
+      background: var(--orange);
+      color: white;
+      border-radius: 50%;
+      font-size: .72rem;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1;
+    }
+    .timeline-step h4 { font-size: .95rem; margin-bottom: .25rem; }
+    .timeline-step p { font-size: .85rem; color: var(--gray); line-height: 1.5; }
+
+    /* ── METRICS ── */
+    .metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+    .metric {
+      background: white;
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-align: center;
+      border: 1px solid var(--gray-light);
+      box-shadow: 0 1px 4px rgba(0,0,0,.05);
+    }
+    .metric .val { font-size: 1.8rem; font-weight: 700; color: var(--orange); }
+    .metric .lbl { font-size: .75rem; color: var(--gray); margin-top: .25rem; }
+
+    /* ── COMPARISON TABLE ── */
+    .compare {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--gray-light);
+      margin: 1.5rem 0;
+    }
+    .compare table { width: 100%; border-collapse: collapse; }
+    .compare th {
+      background: var(--blue);
+      color: white;
+      padding: .9rem 1rem;
+      text-align: left;
+      font-size: .85rem;
+    }
+    .compare td {
+      padding: .8rem 1rem;
+      font-size: .85rem;
+      border-bottom: 1px solid var(--gray-light);
+    }
+    .compare tr:last-child td { border-bottom: none; }
+    .compare tr:hover td { background: #FAFAFA; }
+    .badge {
+      display: inline-block;
+      padding: .2rem .6rem;
+      border-radius: 99px;
+      font-size: .72rem;
+      font-weight: 600;
+    }
+    .badge.green { background: #D1FAE5; color: #065F46; }
+    .badge.red { background: #FEE2E2; color: #991B1B; }
+    .badge.yellow { background: #FEF3C7; color: #92400E; }
+
+    /* ── NAVIGATION BUTTONS ── */
+    .nav-btns {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--gray-light);
+    }
+    .btn {
+      padding: .7rem 1.5rem;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 600;
+      transition: all .2s;
+    }
+    .btn-primary { background: var(--orange); color: white; }
+    .btn-primary:hover { background: var(--orange-dark); transform: translateY(-1px); }
+    .btn-secondary { background: var(--gray-light); color: #374151; }
+    .btn-secondary:hover { background: #D1D5DB; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; transform: none !important; }
+
+    /* ── HIGHLIGHT BOX ── */
+    .highlight-box {
+      background: linear-gradient(135deg, #FFF8EE, #FFF3DC);
+      border: 1px solid #FBBF24;
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+    .highlight-box h3 { color: var(--orange-dark); margin-bottom: .75rem; }
+
+    /* ── TAG PILLS ── */
+    .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0; }
+    .tag {
+      padding: .25rem .75rem;
+      background: #EEF2FF;
+      color: #3730A3;
+      border-radius: 99px;
+      font-size: .75rem;
+      font-weight: 500;
+    }
+    .tag.orange { background: #FFF7ED; color: #C2410C; }
+    .tag.green { background: #F0FDF4; color: #15803D; }
+    .tag.red { background: #FFF1F2; color: #BE123C; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      .section-hero { padding: 1.5rem; }
+      .section-hero::after { display: none; }
+      .section-hero h1 { font-size: 1.4rem; }
+      main { padding: 1rem .75rem 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-inner">
+    <div class="logo">amazon<span>US</span> · Guia</div>
+    <a href="product-research.html" style="padding:.4rem 1rem;background:var(--orange);color:white;border-radius:6px;font-size:.82rem;font-weight:700;text-decoration:none;">🔍 Buscar Produtos</a>
+    <div class="progress-bar">
+      <span id="prog-label">0 / 7</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="prog-fill" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- TABS -->
+<nav class="tabs">
+  <div class="tabs-inner" id="tabs-container"></div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main>
+
+  <!-- ═══════ 1. INTRODUÇÃO ═══════ -->
+  <div class="section active" id="s0">
+    <div class="section-hero" data-emoji="🛒">
+      <h1>Bem-vindo ao mercado americano</h1>
+      <p>A Amazon US é o maior marketplace do mundo. Com as práticas certas desde o início, você evita erros custosos e constrói uma operação sólida.</p>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><div class="val">300M+</div><div class="lbl">clientes ativos</div></div>
+      <div class="metric"><div class="val">$500B+</div><div class="lbl">GMV anual</div></div>
+      <div class="metric"><div class="val">60%</div><div class="lbl">das buscas de produto começam na Amazon</div></div>
+      <div class="metric"><div class="val">9.7M</div><div class="lbl">sellers ativos</div></div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon" style="background:#FFF3DC;">📦</div>
+        <h3>FBA ou FBM?</h3>
+        <p>Escolher entre Fulfillment by Amazon e Fulfillment by Merchant é sua primeira grande decisão. Cobrimos isso no módulo 4.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#EEF9FC;">🔍</div>
+        <h3>SEO de Listagem</h3>
+        <p>O algoritmo A9/A10 da Amazon prioriza relevância e conversão. Seu título, bullets e backend keywords são críticos.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#F0FDF4;">💰</div>
+        <h3>Precificação Dinâmica</h3>
+        <p>A Buy Box é disputada por preço, performance e velocidade de envio. Repricers automáticos ajudam muito.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#FFF1F2;">⚖️</div>
+        <h3>Compliance & Impostos</h3>
+        <p>Sales Tax, GTIN/UPC, marcas registradas e Category Approval são obstáculos para iniciantes. Saiba como navegar.</p>
+      </div>
+    </div>
+
+    <div class="tip">
+      <strong>Dica de início:</strong> Navegue pelos 7 módulos em ordem. Cada seção tem um checklist — marque os itens concluídos para acompanhar seu progresso.
+    </div>
+  </div>
+
+  <!-- ═══════ 2. CONTA & LEGAL ═══════ -->
+  <div class="section" id="s1">
+    <div class="section-hero" data-emoji="🏛️">
+      <h1>Conta, Entidade Legal & Impostos</h1>
+      <p>Como residente dos EUA, você tem uma vantagem enorme: menos burocracia, acesso a todas as ferramentas e estrutura fiscal simplificada.</p>
+    </div>
+
+    <div class="tip green">
+      <strong>Vantagem do residente americano:</strong> Você pode vender com seu SSN (pessoa física) ou criar uma LLC/S-Corp no seu estado. Não precisa de EIN separado para começar — o SSN já funciona no Seller Central.
+    </div>
+
+    <h2 style="margin-bottom:1rem;">📋 Checklist de configuração inicial</h2>
+    <ul class="checklist" id="cl-conta">
+      <li data-id="c1"><div class="check-box"></div><div><strong>Criar conta Seller Central</strong> — escolha Individual (sem mensalidade, $0.99/item) ou Professional ($39.99/mês). Use seu SSN ou EIN.</div></li>
+      <li data-id="c2"><div class="check-box"></div><div><strong>Considerar uma LLC no seu estado</strong> — recomendado para proteger patrimônio pessoal. Custo varia por estado ($50–500/ano). Não é obrigatório para começar.</div></li>
+      <li data-id="c3"><div class="check-box"></div><div><strong>Conta bancária dedicada ao negócio</strong> — separe finanças pessoais das do negócio desde o dia 1. Facilita impostos e contabilidade.</div></li>
+      <li data-id="c4"><div class="check-box"></div><div><strong>Registrar marca no Amazon Brand Registry</strong> — protege seus listings e libera A+ Content e Stores. Requer trademark no USPTO.</div></li>
+      <li data-id="c5"><div class="check-box"></div><div><strong>Configurar Sales Tax</strong> — a Amazon coleta e remete o imposto pela Marketplace Facilitator Law. Mas se você tem nexus em múltiplos estados (armazém, funcionários), consulte um CPA.</div></li>
+      <li data-id="c6"><div class="check-box"></div><div><strong>Formulário W-9</strong> — a Amazon pedirá para declarar suas informações fiscais. Tenha SSN ou EIN pronto. Você receberá um 1099-K se vender acima de $5.000/ano.</div></li>
+    </ul>
+
+    <div class="compare">
+      <table>
+        <thead><tr><th>Estrutura</th><th>Proteção</th><th>Impostos</th><th>Ideal para</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Sole Proprietor (SSN)</strong></td><td><span class="badge red">Sem proteção</span></td><td>Schedule C no 1040</td><td>Testar o modelo, primeiros meses</td></tr>
+          <tr><td><strong>LLC (Single-Member)</strong></td><td><span class="badge green">Patrimônio protegido</span></td><td>Pass-through (Schedule C)</td><td>Operação em crescimento</td></tr>
+          <tr><td><strong>S-Corp</strong></td><td><span class="badge green">Patrimônio protegido</span></td><td>Economia em self-employment tax</td><td>Lucro acima de ~$50k/ano</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="compare" style="margin-top:1.5rem;">
+      <table>
+        <thead><tr><th>Plano Seller</th><th>Custo</th><th>Ideal para</th><th>Buy Box</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Individual</strong></td><td>$0.99/item vendido</td><td>Menos de 40 vendas/mês</td><td><span class="badge red">Sem acesso</span></td></tr>
+          <tr><td><strong>Professional</strong></td><td>$39.99/mês</td><td>Mais de 40 vendas/mês</td><td><span class="badge green">Habilitado</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip blue">
+      <strong>Sales Tax simplificado:</strong> A Amazon já coleta e remete o imposto em quase todos os estados (Marketplace Facilitator Laws). Como residente, seu nexus principal é o estado onde você mora — use TaxJar ou converse com um CPA se expandir para múltiplos estados.
+    </div>
+  </div>
+
+  <!-- ═══════ 3. PRODUTO & NICHO ═══════ -->
+  <div class="section" id="s2">
+    <div class="section-hero" data-emoji="🎯">
+      <h1>Pesquisa de Produto & Nicho</h1>
+      <p>O produto certo é 70% do sucesso. Vender um produto ruim num nicho errado nenhuma estratégia conserta.</p>
+    </div>
+
+    <h2 style="margin-bottom:1rem;">Critérios de um bom produto</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon" style="background:#FFF3DC;">💵</div>
+        <h3>Preço de venda: $20–$80</h3>
+        <p>Abaixo de $20 as margens somem após fees. Acima de $80 o ciclo de vendas é mais lento e requer mais capital.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#EEF9FC;">📊</div>
+        <h3>Demanda consistente</h3>
+        <p>BSR (Best Seller Rank) abaixo de 50.000 na categoria raiz indica boa demanda. Use Jungle Scout ou Helium 10.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#F0FDF4;">⚖️</div>
+        <h3>Competição moderada</h3>
+        <p>Menos de 3 concorrentes com mais de 1.000 reviews na primeira página é um sinal positivo para entrar.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#F5F3FF;">🏋️</div>
+        <h3>Peso e tamanho</h3>
+        <p>Produtos leves (menos de 3 lbs) e compactos têm fees de FBA menores. Evite itens frágeis ou com bateria no início.</p>
+      </div>
+    </div>
+
+    <div class="highlight-box">
+      <h3>🔎 Ferramentas de pesquisa</h3>
+      <div class="tags">
+        <span class="tag orange">Helium 10</span>
+        <span class="tag orange">Jungle Scout</span>
+        <span class="tag orange">Keepa</span>
+        <span class="tag orange">AMZScout</span>
+        <span class="tag">Google Trends</span>
+        <span class="tag">Amazon Best Sellers</span>
+      </div>
+      <p style="font-size:.85rem;margin-top:.75rem;color:var(--gray);">O Keepa é essencial para ver o histórico de preços e BSR — evita comprar produtos com pico artificial de demanda.</p>
+    </div>
+
+    <div class="tip red">
+      <strong>Produtos para evitar no início:</strong> eletrônicos, suplementos alimentares, produtos infantis e marcas registradas de terceiros (LEGO, Nike, etc.) — todos exigem aprovação especial e têm alta litigiosidade.
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-step" data-n="1">
+        <h4>Defina um nicho com 3–5 palavras-chave principais</h4>
+        <p>Ex: "bamboo cutting board kitchen" — especificidade reduz competição.</p>
+      </div>
+      <div class="timeline-step" data-n="2">
+        <h4>Valide com dados: volume de busca + BSR médio</h4>
+        <p>Alvo: 5.000–50.000 buscas/mês com BSR médio abaixo de 30.000.</p>
+      </div>
+      <div class="timeline-step" data-n="3">
+        <h4>Analise os top 10 concorrentes</h4>
+        <p>Leia os reviews negativos deles — esses são os gaps que seu produto deve resolver.</p>
+      </div>
+      <div class="timeline-step" data-n="4">
+        <h4>Calcule a margem antes de comprar</h4>
+        <p>Use a calculadora FBA da Amazon. Meta: margem líquida acima de 25%.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ 4. LISTAGEM ═══════ -->
+  <div class="section" id="s3">
+    <div class="section-hero" data-emoji="✍️">
+      <h1>Otimização de Listagem</h1>
+      <p>Uma listagem otimizada converte visitantes em compradores e melhora seu ranking orgânico no A10.</p>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon" style="background:#FFF3DC;">📝</div>
+        <h3>Título (200 chars)</h3>
+        <p>Inclua: <strong>Marca + Keyword principal + Material + Benefício + Tamanho/Cor</strong>. Não use maiúsculas excessivas ou emojis.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#EEF9FC;">🔵</div>
+        <h3>5 Bullet Points</h3>
+        <p>Cada bullet: 1 benefício + 1 feature. Comece com CAPS. Foque no que o cliente ganha, não só o que o produto tem.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#F0FDF4;">📸</div>
+        <h3>Imagens (7–9 fotos)</h3>
+        <p>Main image: fundo branco puro, produto ocupa 85% do quadro. Demais: lifestyle, dimensões, uso, comparação, infográfico.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#F5F3FF;">🔑</div>
+        <h3>Backend Keywords</h3>
+        <p>250 bytes de palavras-chave que os clientes não veem. Use variações, erros comuns de escrita e sinônimos.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#FFF1F2;">⭐</div>
+        <h3>A+ Content</h3>
+        <p>Disponível com Brand Registry. Aumenta conversão em até 8%. Use para contar a história da marca e comparar variações.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#F0FDF4;">💬</div>
+        <h3>Descrição & Preço</h3>
+        <p>Descrição é secundária (A+ substitui). O preço deve cobrir: custo + FBA fee (~15–33% do preço) + marketing + margem.</p>
+      </div>
+    </div>
+
+    <div class="tip">
+      <strong>Fórmula de título:</strong> [Marca] [Produto] – [Material/Recurso principal], [Benefício], [Tamanho/Qty] – [Palavra-chave secundária]
+    </div>
+
+    <h2 style="margin:.5rem 0 1rem;">Checklist de imagens</h2>
+    <ul class="checklist" id="cl-imgs">
+      <li data-id="i1"><div class="check-box"></div><div>Imagem principal: fundo branco, sem texto, sem bordas</div></li>
+      <li data-id="i2"><div class="check-box"></div><div>Mínimo 1500×1500px para ativar zoom</div></li>
+      <li data-id="i3"><div class="check-box"></div><div>Foto lifestyle mostrando o produto em uso real</div></li>
+      <li data-id="i4"><div class="check-box"></div><div>Infográfico com as features principais</div></li>
+      <li data-id="i5"><div class="check-box"></div><div>Imagem de dimensões/tamanho com escala</div></li>
+      <li data-id="i6"><div class="check-box"></div><div>Foto da embalagem (gera confiança)</div></li>
+    </ul>
+  </div>
+
+  <!-- ═══════ 5. LOGÍSTICA ═══════ -->
+  <div class="section" id="s4">
+    <div class="section-hero" data-emoji="🚚">
+      <h1>Logística: FBA vs FBM</h1>
+      <p>Sua estratégia de fulfillment impacta diretamente custo, Buy Box, Prime e a experiência do cliente.</p>
+    </div>
+
+    <div class="compare">
+      <table>
+        <thead><tr><th>Critério</th><th>FBA</th><th>FBM</th></tr></thead>
+        <tbody>
+          <tr><td>Badge Prime</td><td><span class="badge green">Automático</span></td><td><span class="badge yellow">Seller Fulfilled Prime*</span></td></tr>
+          <tr><td>Buy Box</td><td><span class="badge green">Vantagem</span></td><td><span class="badge yellow">Possível, mas difícil</span></td></tr>
+          <tr><td>Atendimento ao cliente</td><td><span class="badge green">Amazon cuida</span></td><td><span class="badge red">Você gerencia</span></td></tr>
+          <tr><td>Custo de armazenagem</td><td><span class="badge red">Mensal por cubic ft</span></td><td><span class="badge green">Seu armazém</span></td></tr>
+          <tr><td>Controle de estoque</td><td><span class="badge yellow">Parcial</span><td><span class="badge green">Total</span></td></tr>
+          <tr><td>Velocidade de entrega</td><td><span class="badge green">1–2 dias</span></td><td><span class="badge yellow">Depende de você</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tip green">
+      <strong>Recomendação para iniciantes:</strong> Comece com FBA. A Amazon gerencia devolucões, atendimento e Prime badge. O custo extra se paga na taxa de conversão superior.
+    </div>
+
+    <h2 style="margin-bottom:1rem;">Estrutura de custos FBA</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon" style="background:#FFF3DC;">📦</div>
+        <h3>Fulfillment Fee</h3>
+        <p>Baseado em tamanho e peso. Ex: produto Small Standard (6–12 oz) ≈ <strong>$3.22/unidade</strong> em 2024.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#EEF9FC;">🏪</div>
+        <h3>Storage Fee</h3>
+        <p>Jan–Set: $0.87/cubic ft/mês. Out–Dez (peak): $2.40/cubic ft/mês. Estoque parado = custo crescente.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#FFF1F2;">⚠️</div>
+        <h3>Long-Term Storage</h3>
+        <p>Itens há mais de 365 dias no FC: $6.90/cubic ft ou $0.15/unidade. Liquide antes do aniversário.</p>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-step" data-n="1"><h4>Calcule o FBA fee antes de listar</h4><p>Use o Amazon FBA Revenue Calculator (gratuito no Seller Central).</p></div>
+      <div class="timeline-step" data-n="2"><h4>Envio para o FC</h4><p>Crie um Shipping Plan no Seller Central. Amazon designa os fulfillment centers.</p></div>
+      <div class="timeline-step" data-n="3"><h4>Prepare seus produtos corretamente</h4><p>Cada unidade precisa de FNSKU (código de barras da Amazon). Poly bags para itens soltos.</p></div>
+      <div class="timeline-step" data-n="4"><h4>Monitore IPI (Inventory Performance Index)</h4><p>Mantenha acima de 400 para evitar restrições de estoque. Mínimo: 500.</p></div>
+    </div>
+  </div>
+
+  <!-- ═══════ 6. MARKETING & ADS ═══════ -->
+  <div class="section" id="s5">
+    <div class="section-hero" data-emoji="📢">
+      <h1>Marketing & Amazon Ads</h1>
+      <p>Novos produtos precisam de tráfego pago para ganhar momentum. PPC bem feito constrói ranking orgânico.</p>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon" style="background:#FFF3DC;">🎯</div>
+        <h3>Sponsored Products</h3>
+        <p>O mais importante. Aparece nos resultados de busca. Comece com <strong>auto campaign</strong> para coleta de dados, depois mude para manual.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#EEF9FC;">🖼️</div>
+        <h3>Sponsored Brands</h3>
+        <p>Banner com logo + 3 produtos no topo da SERP. Disponível com Brand Registry. Ótimo para brand awareness.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#F0FDF4;">📺</div>
+        <h3>Sponsored Display</h3>
+        <p>Retargeting dentro e fora da Amazon. Alcança compradores que visitaram seu listing mas não compraram.</p>
+      </div>
+    </div>
+
+    <div class="highlight-box">
+      <h3>📊 Métricas que importam</h3>
+      <div class="metrics" style="margin:.5rem 0 0;">
+        <div class="metric"><div class="val">ACOS</div><div class="lbl">Advertising Cost of Sales — alvo: abaixo da sua margem bruta</div></div>
+        <div class="metric"><div class="val">TACOS</div><div class="lbl">Total ACOS — ideal: 10–15% do total de vendas</div></div>
+        <div class="metric"><div class="val">CVR</div><div class="lbl">Conversion Rate — média Amazon: 10–15%</div></div>
+        <div class="metric"><div class="val">CTR</div><div class="lbl">Click-Through Rate — bom: acima de 0.3%</div></div>
+      </div>
+    </div>
+
+    <h2 style="margin:1.5rem 0 1rem;">Estratégia de lançamento (primeiras 2 semanas)</h2>
+    <div class="timeline">
+      <div class="timeline-step" data-n="1"><h4>Dia 1–3: Auto Campaign com budget $20–30/dia</h4><p>Deixe a Amazon encontrar palavras-chave relevantes. Bid inicial: $0.75–1.50.</p></div>
+      <div class="timeline-step" data-n="2"><h4>Dia 4–7: Extraia os search terms com cliques</h4><p>Mova os termos performáticos para uma campanha manual Exact.</p></div>
+      <div class="timeline-step" data-n="3"><h4>Dia 8–14: Negatize termos ruins na auto</h4><p>Adicione como negative exact os termos com cliques mas sem venda.</p></div>
+      <div class="timeline-step" data-n="4"><h4>Semana 3+: Escale o que funciona</h4><p>Aumente bid em 10–20% nos winners. Corte gradualmente o que gasta sem converter.</p></div>
+    </div>
+
+    <div class="tip red">
+      <strong>Erro fatal:</strong> Pausar a campanha após a primeira semana achando que "não funcionou". O algoritmo precisa de 2–4 semanas de dados para otimizar. Seja paciente.
+    </div>
+  </div>
+
+  <!-- ═══════ 7. REVIEWS & CRESCIMENTO ═══════ -->
+  <div class="section" id="s6">
+    <div class="section-hero" data-emoji="⭐">
+      <h1>Reviews, Proteção & Crescimento</h1>
+      <p>Reviews são a moeda social da Amazon. Com a operação sólida, o crescimento vem de escala e diversificação.</p>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon" style="background:#FFF3DC;">⭐</div>
+        <h3>Amazon Vine</h3>
+        <p>Programa oficial para obter reviews iniciais. Custo: $200/ASIN (até 30 reviews). Melhor opção permitida pela Amazon.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#EEF9FC;">✉️</div>
+        <h3>Request a Review</h3>
+        <p>Botão no Seller Central que envia email padronizado pedindo review. Use entre o dia 5–30 após entrega. Automatize com ferramentas.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#F0FDF4;">🛡️</div>
+        <h3>Brand Registry</h3>
+        <p>Protege contra hijackers (sellers falsos no seu listing) e dá acesso a ferramentas de IP (Intellectual Property).</p>
+      </div>
+      <div class="card">
+        <div class="card-icon" style="background:#FFF1F2;">🚨</div>
+        <h3>Account Health</h3>
+        <p>Mantenha ODR abaixo de 1%, Late Shipment abaixo de 4% e Pre-Fulfillment Cancel abaixo de 2.5%. Monitore diariamente.</p>
+      </div>
+    </div>
+
+    <div class="tip red">
+      <strong>Nunca faça:</strong> comprar reviews, usar grupos de review no Facebook, oferecer produto grátis em troca de review 5 estrelas. Isso resulta em suspensão permanente de conta.
+    </div>
+
+    <h2 style="margin:1.5rem 0 1rem;">Roadmap de crescimento</h2>
+    <div class="timeline">
+      <div class="timeline-step" data-n="1"><h4>Mês 1–3: Prove o modelo com 1 produto</h4><p>Valide margem real, feedback de clientes e processo operacional.</p></div>
+      <div class="timeline-step" data-n="2"><h4>Mês 4–6: Expanda para variações</h4><p>Adicione cores, tamanhos ou bundles do mesmo produto. Menor risco, maior LTV.</p></div>
+      <div class="timeline-step" data-n="3"><h4>Mês 7–12: Lançe produto complementar</h4><p>Cross-sell com o 1º produto. Clientes que compram o produto A tendem a querer o B.</p></div>
+      <div class="timeline-step" data-n="4"><h4>Ano 2+: Diversifique canais</h4><p>Walmart Marketplace, TikTok Shop, Shopify DTC. Nunca dependa 100% de um canal.</p></div>
+    </div>
+
+    <div class="highlight-box">
+      <h3>🎓 Recursos recomendados (gratuitos)</h3>
+      <div class="tags">
+        <span class="tag green">Amazon Seller University</span>
+        <span class="tag green">Seller Central Blog</span>
+        <span class="tag">Jungle Scout YouTube</span>
+        <span class="tag">Helium 10 Blog</span>
+        <span class="tag orange">r/FulfillmentByAmazon</span>
+      </div>
+    </div>
+
+    <div class="tip green">
+      <strong>Parabéns!</strong> Você completou o guia. Os itens dos checklists ficam salvos nesta sessão. Revise os módulos com mais dúvidas antes de fazer seu primeiro pedido ao fornecedor.
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const SECTIONS = [
+    { id: 's0', label: 'Introdução' },
+    { id: 's1', label: 'Conta & Legal' },
+    { id: 's2', label: 'Produto & Nicho' },
+    { id: 's3', label: 'Listagem' },
+    { id: 's4', label: 'Logística' },
+    { id: 's5', label: 'Marketing & Ads' },
+    { id: 's6', label: 'Reviews & Crescimento' },
+  ];
+
+  let current = 0;
+  const done = new Set();
+
+  // Build tabs
+  const tabsContainer = document.getElementById('tabs-container');
+  SECTIONS.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (i === 0 ? ' active' : '');
+    btn.dataset.idx = i;
+    btn.innerHTML = `<span class="num">${i + 1}</span>${s.label}`;
+    btn.addEventListener('click', () => goTo(i));
+    tabsContainer.appendChild(btn);
+  });
+
+  // Build nav buttons
+  SECTIONS.forEach((s, i) => {
+    const sec = document.getElementById(s.id);
+    const nav = document.createElement('div');
+    nav.className = 'nav-btns';
+    nav.innerHTML = `
+      <button class="btn btn-secondary" onclick="goTo(${i - 1})" ${i === 0 ? 'disabled' : ''}>← Anterior</button>
+      <span style="font-size:.8rem;color:var(--gray)">${i + 1} de ${SECTIONS.length}</span>
+      <button class="btn btn-primary" onclick="goTo(${i + 1})" ${i === SECTIONS.length - 1 ? 'disabled' : ''}>${i === SECTIONS.length - 1 ? 'Concluído ✓' : 'Próximo →'}</button>
+    `;
+    sec.appendChild(nav);
+  });
+
+  function goTo(idx) {
+    if (idx < 0 || idx >= SECTIONS.length) return;
+    done.add(current);
+    document.getElementById(SECTIONS[current].id).classList.remove('active');
+    document.querySelectorAll('.tab-btn')[current].classList.remove('active');
+    current = idx;
+    document.getElementById(SECTIONS[current].id).classList.add('active');
+    const tabs = document.querySelectorAll('.tab-btn');
+    tabs[current].classList.add('active');
+    done.forEach(d => { tabs[d].classList.add('done'); tabs[d].querySelector('.num').textContent = '✓'; });
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateProgress() {
+    const pct = Math.round((done.size / SECTIONS.length) * 100);
+    document.getElementById('prog-fill').style.width = pct + '%';
+    document.getElementById('prog-label').textContent = done.size + ' / ' + SECTIONS.length;
+  }
+
+  // Checklists
+  document.querySelectorAll('.checklist li').forEach(li => {
+    li.addEventListener('click', () => {
+      li.classList.toggle('checked');
+      if (li.classList.contains('checked')) li.querySelector('.check-box').textContent = '✓';
+      else li.querySelector('.check-box').textContent = '';
+    });
+  });
+</script>
+</body>
+</html>

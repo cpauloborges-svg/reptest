@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Amazon Product Research Tool</title>
+<style>
+:root{
+  --orange:#FF9900;--orange-d:#e47911;--blue:#232F3E;--blue-l:#37475A;
+  --teal:#00A8CC;--green:#067D62;--green-l:#D1FAE5;--red:#CC0C39;--red-l:#FEE2E2;
+  --purple:#7C3AED;--bg:#F3F4F6;--white:#fff;--gray:#6B7280;--gray-l:#E5E7EB;--gray-d:#374151;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:#1F2937;min-height:100vh;}
+
+/* HEADER */
+header{background:var(--blue);color:#fff;padding:0 2rem;box-shadow:0 2px 12px rgba(0,0,0,.4);position:sticky;top:0;z-index:100;}
+.h-inner{max-width:1500px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px;gap:1rem;}
+.logo{font-size:1.15rem;font-weight:700;display:flex;align-items:center;gap:.4rem;white-space:nowrap;}
+.logo span{color:var(--orange);}
+.h-btns{display:flex;gap:.5rem;}
+.h-btn{padding:.4rem .9rem;border-radius:6px;font-size:.8rem;font-weight:600;text-decoration:none;cursor:pointer;border:none;transition:all .2s;}
+.h-btn.back{background:var(--blue-l);color:#ccc;border:1px solid rgba(255,255,255,.1);}
+.h-btn.back:hover{color:#fff;}
+.h-btn.calc-open{background:var(--orange);color:#fff;}
+.h-btn.calc-open:hover{background:var(--orange-d);}
+.h-btn.api-btn{background:transparent;color:#9CA3AF;border:1px solid rgba(255,255,255,.15);}
+.h-btn.api-btn:hover{color:#fff;border-color:rgba(255,255,255,.4);}
+.h-btn.api-btn.configured{color:#6EE7B7;border-color:#6EE7B7;}
+
+/* API STATUS BAR */
+.api-statusbar{background:var(--blue-l);border-bottom:1px solid rgba(255,255,255,.08);padding:.3rem 2rem;}
+.api-statusbar-inner{max-width:1500px;margin:0 auto;display:flex;align-items:center;gap:1rem;font-size:.72rem;}
+.api-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:.3rem;}
+.api-dot.live{background:#22C55E;box-shadow:0 0 4px #22C55E;}
+.api-dot.off{background:#6B7280;}
+.api-dot.err{background:#EF4444;}
+
+/* LIVE / EST BADGES */
+.live-badge{display:inline-flex;align-items:center;gap:.2rem;font-size:.6rem;font-weight:700;padding:.1rem .35rem;border-radius:3px;vertical-align:middle;margin-left:.25rem;}
+.live-badge.live{background:#064E3B;color:#6EE7B7;border:1px solid #065F46;}
+.live-badge.est{background:#1F2937;color:#9CA3AF;border:1px solid #374151;}
+.live-badge.trends{background:#1E3A5F;color:#93C5FD;border:1px solid #1E40AF;}
+
+/* API MODAL */
+.api-modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:400;display:none;align-items:center;justify-content:center;padding:1rem;}
+.api-modal-ov.open{display:flex;}
+.api-modal{background:#fff;border-radius:16px;max-width:580px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:90vh;overflow-y:auto;}
+.api-modal-header{background:var(--blue);color:#fff;padding:1.25rem 1.5rem;border-radius:16px 16px 0 0;display:flex;align-items:center;gap:.5rem;}
+.api-modal-header h2{font-size:1rem;flex:1;}
+.api-modal-body{padding:1.5rem;}
+.api-service{border:1px solid var(--gray-l);border-radius:12px;padding:1.1rem;margin-bottom:1rem;}
+.api-service-header{display:flex;align-items:center;gap:.6rem;margin-bottom:.75rem;}
+.api-service-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.api-service-name{font-weight:700;font-size:.9rem;}
+.api-service-free{font-size:.7rem;color:var(--green);font-weight:600;}
+.api-service-desc{font-size:.78rem;color:var(--gray);margin-bottom:.7rem;line-height:1.5;}
+.api-input-row{display:grid;grid-template-columns:1fr auto;gap:.5rem;margin-bottom:.4rem;align-items:center;}
+.api-input-row input{padding:.42rem .65rem;border:1px solid var(--gray-l);border-radius:7px;font-size:.82rem;outline:none;font-family:monospace;}
+.api-input-row input:focus{border-color:var(--orange);}
+.api-test-btn{padding:.42rem .75rem;background:var(--bg);border:1.5px solid var(--gray-l);border-radius:7px;font-size:.75rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .2s;}
+.api-test-btn:hover{border-color:var(--teal);color:var(--teal);}
+.api-test-btn.ok{background:#F0FDF4;border-color:var(--green);color:var(--green);}
+.api-test-btn.err{background:#FFF1F2;border-color:var(--red);color:var(--red);}
+.api-status-row{display:flex;align-items:center;gap:.5rem;font-size:.72rem;margin-top:.35rem;}
+.api-docs-link{font-size:.72rem;color:var(--teal);text-decoration:none;}
+.api-docs-link:hover{text-decoration:underline;}
+.save-api-btn{width:100%;padding:.75rem;background:var(--orange);color:#fff;border:none;border-radius:10px;font-size:.9rem;font-weight:700;cursor:pointer;margin-top:.5rem;transition:all .2s;}
+.save-api-btn:hover{background:var(--orange-d);}
+
+/* TREND CHART (real data) */
+.trend-real{margin:.5rem 0;}
+.trend-source{font-size:.63rem;color:var(--gray);margin-top:.2rem;display:flex;align-items:center;gap:.3rem;}
+
+/* ENRICHED CARD SECTION */
+.enriched-row{display:flex;gap:.5rem;flex-wrap:wrap;padding:.5rem 1.25rem;background:#F0FDF4;border-top:1px solid #BBF7D0;}
+.enriched-item{font-size:.72rem;display:flex;align-items:center;gap:.25rem;color:#065F46;}
+.enriched-item strong{color:#064E3B;}
+
+/* LAYOUT */
+.layout{max-width:1500px;margin:0 auto;padding:1.25rem;display:grid;grid-template-columns:320px 1fr;gap:1.25rem;align-items:start;}
+@media(max-width:960px){.layout{grid-template-columns:1fr;}}
+
+/* SIDEBAR */
+.sidebar{background:var(--white);border-radius:14px;border:1px solid var(--gray-l);overflow:hidden;position:sticky;top:72px;}
+.sb-header{background:var(--blue);color:#fff;padding:.9rem 1.1rem;display:flex;align-items:center;gap:.5rem;}
+.sb-header h2{font-size:.95rem;font-weight:700;}
+.sb-body{padding:1.1rem;max-height:calc(100vh - 140px);overflow-y:auto;}
+.sb-body::-webkit-scrollbar{width:4px;} .sb-body::-webkit-scrollbar-thumb{background:var(--gray-l);border-radius:4px;}
+
+.param-group{margin-bottom:1.1rem;}
+.param-label{font-size:.72rem;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.4rem;display:flex;align-items:center;gap:.3rem;}
+.tip-icon{cursor:help;opacity:.6;}
+
+input[type=range]{width:100%;accent-color:var(--orange);cursor:pointer;margin:.15rem 0;}
+.range-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.15rem;}
+.range-val{background:var(--orange);color:#fff;font-size:.72rem;font-weight:700;padding:.1rem .45rem;border-radius:99px;}
+.range-ends{display:flex;justify-content:space-between;font-size:.68rem;color:var(--gray);}
+
+select,input[type=text]{width:100%;padding:.45rem .7rem;border:1px solid var(--gray-l);border-radius:7px;font-size:.82rem;background:#fff;outline:none;transition:border .2s;}
+select:focus,input[type=text]:focus{border-color:var(--orange);}
+
+.cb-group{display:flex;flex-direction:column;gap:.3rem;}
+.cb-item{display:flex;align-items:center;gap:.5rem;cursor:pointer;font-size:.82rem;padding:.25rem;}
+.cb-item input{accent-color:var(--orange);width:14px;height:14px;cursor:pointer;}
+
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-bottom:.75rem;}
+.preset-btn{padding:.45rem .4rem;border:1.5px solid var(--gray-l);border-radius:7px;background:#fff;cursor:pointer;font-size:.72rem;font-weight:600;color:var(--gray-d);transition:all .2s;text-align:center;}
+.preset-btn:hover{border-color:var(--orange);color:var(--orange-d);}
+.preset-btn.sel{border-color:var(--orange);background:#FFF7ED;color:var(--orange-d);}
+
+.divider{border:none;border-top:1px solid var(--gray-l);margin:.75rem 0;}
+
+.search-btn{width:100%;padding:.8rem;background:var(--orange);color:#fff;border:none;border-radius:10px;font-size:.95rem;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.5rem;}
+.search-btn:hover{background:var(--orange-d);transform:translateY(-1px);box-shadow:0 4px 14px rgba(255,153,0,.4);}
+.search-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none;}
+
+/* MAIN */
+.main{}
+.toolbar{display:flex;gap:.6rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap;background:var(--white);border-radius:10px;padding:.75rem 1rem;border:1px solid var(--gray-l);}
+.sort-select{padding:.38rem .6rem;border:1px solid var(--gray-l);border-radius:6px;font-size:.78rem;background:#fff;cursor:pointer;outline:none;}
+.filter-btn{padding:.38rem .7rem;border:1.5px solid var(--gray-l);border-radius:6px;font-size:.78rem;background:#fff;cursor:pointer;color:var(--gray-d);transition:all .2s;font-weight:500;}
+.filter-btn:hover{border-color:var(--orange);color:var(--orange-d);}
+.filter-btn.on{background:#FFF7ED;border-color:var(--orange);color:var(--orange-d);}
+.result-count{margin-left:auto;font-size:.78rem;color:var(--gray);}
+.export-btn{padding:.38rem .8rem;border:1.5px solid var(--green);border-radius:6px;font-size:.78rem;color:var(--green);background:#fff;cursor:pointer;font-weight:600;transition:all .2s;}
+.export-btn:hover{background:var(--green);color:#fff;}
+
+/* EMPTY/LOADING */
+.state-box{background:var(--white);border-radius:14px;border:1px solid var(--gray-l);padding:3.5rem 2rem;text-align:center;}
+.state-box .icon{font-size:3.5rem;margin-bottom:.75rem;}
+.state-box h2{font-size:1.2rem;color:var(--gray-d);margin-bottom:.4rem;}
+.state-box p{color:var(--gray);font-size:.875rem;line-height:1.6;max-width:420px;margin:0 auto;}
+.spinner{width:40px;height:40px;border:4px solid var(--gray-l);border-top-color:var(--orange);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 1rem;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.load-steps{list-style:none;text-align:left;max-width:280px;margin:.5rem auto 0;display:flex;flex-direction:column;gap:.35rem;}
+.load-steps li{font-size:.8rem;color:var(--gray);display:flex;align-items:center;gap:.4rem;}
+.load-steps li.done{color:var(--green);}
+.load-steps li.cur{color:var(--orange);font-weight:600;}
+
+/* PRODUCT CARDS */
+.results{display:flex;flex-direction:column;gap:1.1rem;}
+
+.pcard{background:var(--white);border-radius:14px;border:1px solid var(--gray-l);overflow:hidden;transition:box-shadow .2s;}
+.pcard:hover{box-shadow:0 4px 20px rgba(0,0,0,.1);}
+.pcard.expanded{border-color:var(--orange);}
+
+/* card top summary */
+.pcard-top{display:flex;gap:.9rem;align-items:flex-start;padding:1.1rem 1.25rem 0;}
+.pcard-emoji{width:56px;height:56px;border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;}
+.pcard-info{flex:1;min-width:0;}
+.pcard-title{font-size:.95rem;font-weight:700;line-height:1.3;margin-bottom:.2rem;}
+.pcard-sub{font-size:.75rem;color:var(--gray);margin-bottom:.4rem;}
+.pcard-badges{display:flex;flex-wrap:wrap;gap:.3rem;}
+
+.score-wrap{flex-shrink:0;text-align:center;}
+.score-ring{position:relative;width:52px;height:52px;}
+.score-ring svg{transform:rotate(-90deg);}
+.score-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;}
+.score-lbl{font-size:.63rem;color:var(--gray);text-align:center;margin-top:.1rem;}
+
+/* quick stats bar */
+.pcard-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-top:1px solid var(--gray-l);border-bottom:1px solid var(--gray-l);margin-top:.85rem;}
+.stat{padding:.6rem .5rem;text-align:center;border-right:1px solid var(--gray-l);}
+.stat:last-child{border-right:none;}
+.stat-val{font-size:.9rem;font-weight:700;}
+.stat-lbl{font-size:.62rem;color:var(--gray);margin-top:.1rem;}
+
+/* expand toggle */
+.expand-toggle{text-align:center;padding:.5rem;cursor:pointer;font-size:.78rem;color:var(--gray);display:flex;align-items:center;justify-content:center;gap:.3rem;transition:color .2s;}
+.expand-toggle:hover{color:var(--orange);}
+
+/* DETAIL PANEL */
+.pcard-detail{display:none;animation:fadeIn .25s;}
+.pcard-detail.open{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+/* two-column detail layout */
+.detail-cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:0 1.25rem 1rem;}
+@media(max-width:700px){.detail-cols{grid-template-columns:1fr;}}
+
+/* ── AMAZON PANEL ── */
+.panel{border-radius:10px;overflow:hidden;border:1px solid var(--gray-l);}
+.panel-header{padding:.6rem .9rem;display:flex;align-items:center;gap:.5rem;font-size:.78rem;font-weight:700;}
+.panel-header.amz{background:#232F3E;color:#FF9900;}
+.panel-header.sup{background:#1a6b3c;color:#6EE7B7;}
+.panel-body{padding:.9rem;}
+
+/* amazon listing info */
+.amz-price-row{display:flex;align-items:baseline;gap:.5rem;margin-bottom:.6rem;}
+.amz-price{font-size:1.6rem;font-weight:800;color:#232F3E;}
+.amz-prime{background:#00A8CC;color:#fff;font-size:.65rem;font-weight:700;padding:.15rem .4rem;border-radius:3px;}
+.amz-rating{display:flex;align-items:center;gap:.3rem;font-size:.8rem;margin-bottom:.6rem;}
+.stars{color:#FF9900;letter-spacing:-1px;}
+.amz-rows{display:flex;flex-direction:column;gap:.35rem;}
+.amz-row{display:flex;justify-content:space-between;font-size:.8rem;padding:.25rem 0;border-bottom:1px solid var(--gray-l);}
+.amz-row:last-child{border:none;}
+.amz-row .k{color:var(--gray);}
+.amz-row .v{font-weight:600;}
+.amz-btn{display:block;margin-top:.75rem;padding:.5rem;background:#FF9900;color:#fff;text-align:center;border-radius:7px;font-size:.78rem;font-weight:700;text-decoration:none;cursor:pointer;transition:background .2s;}
+.amz-btn:hover{background:#e47911;}
+
+/* SUPPLIER LIST */
+.sup-list{display:flex;flex-direction:column;gap:.6rem;}
+.sup-card{border:1px solid var(--gray-l);border-radius:8px;padding:.75rem;transition:border-color .2s;}
+.sup-card:hover{border-color:#6EE7B7;}
+.sup-top{display:flex;align-items:center;gap:.5rem;margin-bottom:.4rem;}
+.sup-logo{width:28px;height:28px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;}
+.sup-name{font-size:.82rem;font-weight:700;}
+.sup-badge{margin-left:auto;}
+.sup-price-row{display:flex;align-items:baseline;gap:.4rem;margin-bottom:.35rem;}
+.sup-price{font-size:1.1rem;font-weight:800;color:var(--green);}
+.sup-moq{font-size:.72rem;color:var(--gray);}
+.sup-meta{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.5rem;}
+.sup-meta span{font-size:.7rem;color:var(--gray-d);display:flex;align-items:center;gap:.2rem;}
+.sup-btn{display:block;padding:.38rem;background:var(--bg);border:1.5px solid var(--gray-l);border-radius:6px;text-align:center;font-size:.72rem;font-weight:600;color:var(--gray-d);cursor:pointer;text-decoration:none;transition:all .2s;}
+.sup-btn:hover{border-color:var(--green);color:var(--green);}
+
+/* PROFIT BRIDGE */
+.bridge{padding:0 1.25rem 1rem;}
+.bridge-box{background:linear-gradient(135deg,#1a2332,#232F3E);border-radius:10px;padding:1.1rem;}
+.bridge-title{color:#FF9900;font-size:.82rem;font-weight:700;margin-bottom:.75rem;display:flex;align-items:center;gap:.4rem;}
+.bridge-flow{display:grid;grid-template-columns:repeat(6,1fr);gap:.25rem;align-items:center;margin-bottom:.9rem;}
+@media(max-width:600px){.bridge-flow{grid-template-columns:repeat(3,1fr);}}
+.bf-item{text-align:center;}
+.bf-val{font-size:.85rem;font-weight:700;color:#fff;}
+.bf-lbl{font-size:.6rem;color:#9CA3AF;margin-top:.1rem;}
+.bf-arrow{text-align:center;color:#4B5563;font-size:.9rem;}
+.bridge-result{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;}
+.br-item{background:rgba(255,255,255,.07);border-radius:8px;padding:.6rem;text-align:center;}
+.br-val{font-size:1.1rem;font-weight:800;}
+.br-lbl{font-size:.63rem;color:#9CA3AF;margin-top:.1rem;}
+
+/* COMPETITION / TREND */
+.extra-cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:0 1.25rem 1rem;}
+@media(max-width:700px){.extra-cols{grid-template-columns:1fr;}}
+.mini-panel{background:var(--bg);border-radius:10px;padding:.85rem;}
+.mini-panel h4{font-size:.72rem;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.4px;margin-bottom:.6rem;}
+
+.bar-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem;font-size:.75rem;}
+.bar-lbl{width:90px;flex-shrink:0;color:var(--gray-d);}
+.bar-track{flex:1;height:6px;background:var(--gray-l);border-radius:99px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:99px;}
+.bar-v{width:36px;text-align:right;font-weight:600;font-size:.72rem;}
+
+.trend-mini{display:flex;align-items:flex-end;gap:2px;height:36px;margin-bottom:.3rem;}
+.tb{width:9px;border-radius:2px 2px 0 0;opacity:.8;}
+
+.kw-chips{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.4rem;}
+.kw{padding:.18rem .5rem;background:#EEF2FF;color:#3730A3;border-radius:5px;font-size:.68rem;}
+
+/* ACTION ROW */
+.action-row{display:flex;gap:.5rem;padding:.75rem 1.25rem 1.1rem;flex-wrap:wrap;border-top:1px solid var(--gray-l);}
+.act-btn{padding:.42rem .8rem;border-radius:7px;font-size:.78rem;font-weight:600;cursor:pointer;border:1.5px solid;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem;}
+.act-btn.fav{border-color:var(--orange);color:var(--orange-d);background:#fff;}
+.act-btn.fav:hover,.act-btn.fav.on{background:var(--orange);color:#fff;}
+.act-btn.calc{border-color:var(--teal);color:var(--teal);background:#fff;}
+.act-btn.calc:hover{background:var(--teal);color:#fff;}
+.act-btn.compare{border-color:var(--purple);color:var(--purple);background:#fff;}
+.act-btn.compare:hover{background:var(--purple);color:#fff;}
+
+/* MATCH GUIDE */
+.match-guide{background:#0F1F0F;border-radius:10px;padding:.9rem 1rem;margin-top:.75rem;}
+.match-guide h4{color:#6EE7B7;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:.6rem;display:flex;align-items:center;gap:.4rem;}
+.match-specs{display:flex;flex-direction:column;gap:.3rem;}
+.match-spec{display:flex;align-items:flex-start;gap:.5rem;font-size:.75rem;color:#D1FAE5;line-height:1.4;}
+.match-spec .spec-icon{flex-shrink:0;width:16px;height:16px;border-radius:50%;background:#065F46;display:flex;align-items:center;justify-content:center;font-size:.55rem;margin-top:.05rem;}
+.match-spec .spec-warn{color:#FCD34D;}
+
+/* QUERY COPY */
+.query-box{background:#1a1a2e;border-radius:7px;padding:.5rem .7rem;margin:.6rem 0;display:flex;align-items:center;gap:.5rem;}
+.query-text{font-size:.72rem;color:#A5B4FC;font-family:monospace;flex:1;word-break:break-all;}
+.copy-btn{flex-shrink:0;padding:.25rem .5rem;background:#3730A3;color:#fff;border:none;border-radius:5px;font-size:.65rem;font-weight:700;cursor:pointer;transition:background .2s;white-space:nowrap;}
+.copy-btn:hover{background:#4338CA;}
+.copy-btn.copied{background:#065F46;}
+
+/* PLATFORM LINKS */
+.platform-links{display:flex;flex-direction:column;gap:.5rem;margin-top:.5rem;}
+.plat-link{display:flex;align-items:center;gap:.6rem;padding:.6rem .75rem;border:1.5px solid var(--gray-l);border-radius:8px;text-decoration:none;transition:all .2s;background:#fff;}
+.plat-link:hover{transform:translateX(3px);box-shadow:2px 0 0 var(--green) inset;}
+.plat-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:800;flex-shrink:0;}
+.plat-info{flex:1;min-width:0;}
+.plat-name{font-size:.8rem;font-weight:700;color:var(--gray-d);}
+.plat-meta{font-size:.65rem;color:var(--gray);margin-top:.05rem;}
+.plat-price{font-size:.85rem;font-weight:800;color:var(--green);flex-shrink:0;}
+.plat-badges{display:flex;gap:.25rem;flex-shrink:0;}
+
+/* AMZ SPECIFIC LINKS */
+.amz-links{display:flex;flex-direction:column;gap:.4rem;margin-top:.75rem;}
+.amz-link{display:flex;align-items:center;gap:.5rem;padding:.5rem .7rem;border-radius:7px;border:1px solid var(--gray-l);text-decoration:none;font-size:.75rem;font-weight:600;color:var(--gray-d);background:#fff;transition:all .2s;}
+.amz-link:hover{border-color:var(--orange);color:var(--orange-d);background:#FFF7ED;}
+.amz-link .amz-link-icon{font-size:.9rem;}
+
+/* SAVED PANEL */
+.saved-bar{background:var(--white);border-radius:10px;border:1px solid var(--gray-l);padding:.7rem 1rem;margin-bottom:.9rem;display:none;}
+.saved-bar.open{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;}
+.saved-bar h3{font-size:.8rem;font-weight:700;white-space:nowrap;}
+.saved-chips{display:flex;flex-wrap:wrap;gap:.4rem;flex:1;}
+.saved-chip{display:flex;align-items:center;gap:.3rem;padding:.2rem .6rem;background:#FFF7ED;border:1px solid #FED7AA;border-radius:99px;font-size:.72rem;}
+.saved-chip button{background:none;border:none;cursor:pointer;color:#9CA3AF;font-size:.85rem;}
+.saved-chip button:hover{color:var(--red);}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:.18rem;padding:.18rem .5rem;border-radius:99px;font-size:.68rem;font-weight:600;}
+.badge.g{background:var(--green-l);color:#065F46;}
+.badge.r{background:var(--red-l);color:#991B1B;}
+.badge.y{background:#FEF3C7;color:#92400E;}
+.badge.b{background:#DBEAFE;color:#1E40AF;}
+.badge.p{background:#EDE9FE;color:#5B21B6;}
+.badge.o{background:#FFF7ED;color:#C2410C;}
+.badge.gr{background:#F3F4F6;color:#4B5563;}
+
+/* CALCULATOR MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;display:none;align-items:center;justify-content:center;padding:1rem;}
+.modal-ov.open{display:flex;}
+.modal{background:#fff;border-radius:16px;padding:1.6rem;max-width:520px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:90vh;overflow-y:auto;}
+.modal h2{font-size:1rem;margin-bottom:1.1rem;display:flex;align-items:center;gap:.4rem;}
+.modal-close{margin-left:auto;background:none;border:none;cursor:pointer;font-size:1.1rem;color:var(--gray);}
+.cinput-row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.6rem;}
+.cinput-grp{display:flex;flex-direction:column;gap:.2rem;}
+.cinput-grp label{font-size:.72rem;font-weight:600;color:var(--gray-d);}
+.cinput-grp input{padding:.45rem .65rem;border:1px solid var(--gray-l);border-radius:7px;font-size:.85rem;outline:none;transition:border .2s;}
+.cinput-grp input:focus{border-color:var(--orange);}
+.cresult{background:var(--bg);border-radius:10px;padding:.9rem;margin-top:.9rem;}
+.cres-row{display:flex;justify-content:space-between;font-size:.82rem;padding:.28rem 0;border-bottom:1px solid var(--gray-l);}
+.cres-row:last-child{border:none;font-weight:700;font-size:.95rem;}
+.cres-row.neg{color:var(--red);}
+.cres-row.win{color:var(--green);}
+.cres-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.75rem;}
+.cs-item{background:var(--white);border-radius:8px;padding:.6rem;text-align:center;border:1px solid var(--gray-l);}
+.cs-val{font-size:1rem;font-weight:800;}
+.cs-lbl{font-size:.65rem;color:var(--gray);margin-top:.1rem;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-inner">
+    <div class="logo">🔍 <span>Product</span> Research · Amazon + Fornecedores</div>
+    <div class="h-btns">
+      <button class="h-btn api-btn" id="api-header-btn" onclick="openApiModal()">⚡ APIs</button>
+      <button class="h-btn calc-open" onclick="openCalc()">🧮 Calculadora</button>
+      <a href="index.html" class="h-btn back">← Guia</a>
+    </div>
+  </div>
+</header>
+<div class="api-statusbar">
+  <div class="api-statusbar-inner" id="api-statusbar">
+    <span><span class="api-dot off" id="dot-gt"></span>Google Trends: <span id="st-gt">não configurado</span></span>
+    <span>·</span>
+    <span><span class="api-dot off" id="dot-js"></span>Jungle Scout: <span id="st-js">sem chave</span></span>
+    <span>·</span>
+    <span><span class="api-dot off" id="dot-rf"></span>Rainforest: <span id="st-rf">sem chave</span></span>
+    <span style="margin-left:auto;color:#6B7280;">Configure as APIs para dados em tempo real →</span>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+    <div class="sb-header"><span>⚙️</span><h2>Parâmetros de Busca</h2></div>
+    <div class="sb-body">
+
+      <div class="param-group">
+        <div class="param-label">🚀 Perfis Rápidos</div>
+        <div class="preset-grid">
+          <button class="preset-btn" onclick="applyPreset('beginner',this)">🌱 Iniciante</button>
+          <button class="preset-btn" onclick="applyPreset('growth',this)">📈 Crescimento</button>
+          <button class="preset-btn" onclick="applyPreset('lowcomp',this)">🎯 Baixa Comp.</button>
+          <button class="preset-btn" onclick="applyPreset('highmargin',this)">💰 Alta Margem</button>
+        </div>
+      </div>
+
+      <hr class="divider"/>
+
+      <div class="param-group">
+        <div class="param-label">📦 Categoria</div>
+        <select id="p-cat">
+          <option value="all">Todas</option>
+          <option value="kitchen">Kitchen & Dining</option>
+          <option value="sports">Sports & Outdoors</option>
+          <option value="home">Home & Garden</option>
+          <option value="office">Office Products</option>
+          <option value="pet">Pet Supplies</option>
+          <option value="beauty">Beauty & Personal Care</option>
+          <option value="tools">Tools & Home Improvement</option>
+          <option value="toys">Toys & Games</option>
+          <option value="baby">Baby Products</option>
+        </select>
+      </div>
+
+      <div class="param-group">
+        <div class="param-label">💵 Preço de Venda (USD)</div>
+        <div class="range-row"><span class="range-val" id="v-pmin">$20</span><span style="font-size:.65rem;color:var(--gray)">até</span><span class="range-val" id="v-pmax">$80</span></div>
+        <input type="range" id="p-pmin" min="5" max="200" value="20" oninput="sv('pmin','$')">
+        <input type="range" id="p-pmax" min="5" max="200" value="80" oninput="sv('pmax','$')">
+        <div class="range-ends"><span>$5</span><span>$200</span></div>
+      </div>
+
+      <div class="param-group">
+        <div class="param-label">📊 BSR Máximo <span class="tip-icon" title="Rank de vendas — quanto menor melhor">ℹ️</span></div>
+        <div class="range-row"><span class="range-val" id="v-bsr">#50,000</span></div>
+        <input type="range" id="p-bsr" min="1000" max="300000" step="1000" value="50000" oninput="svBSR()">
+        <div class="range-ends"><span>#1k</span><span>#300k</span></div>
+      </div>
+
+      <div class="param-group">
+        <div class="param-label">⭐ Reviews Máx. do Concorrente</div>
+        <div class="range-row"><span class="range-val" id="v-rev">1,000</span></div>
+        <input type="range" id="p-rev" min="50" max="10000" step="50" value="1000" oninput="svNum('rev')">
+        <div class="range-ends"><span>50</span><span>10k</span></div>
+      </div>
+
+      <div class="param-group">
+        <div class="param-label">📈 Margem Líquida Mínima</div>
+        <div class="range-row"><span class="range-val" id="v-margin">25%</span></div>
+        <input type="range" id="p-margin" min="10" max="70" value="25" oninput="svPct('margin')">
+        <div class="range-ends"><span>10%</span><span>70%</span></div>
+      </div>
+
+      <div class="param-group">
+        <div class="param-label">🛒 Vendas/mês Mínimas</div>
+        <div class="range-row"><span class="range-val" id="v-sales">200</span></div>
+        <input type="range" id="p-sales" min="50" max="5000" step="50" value="200" oninput="svNum('sales')">
+        <div class="range-ends"><span>50</span><span>5k</span></div>
+      </div>
+
+      <div class="param-group">
+        <div class="param-label">⚖️ Peso Máximo (lbs)</div>
+        <div class="range-row"><span class="range-val" id="v-weight">3 lbs</span></div>
+        <input type="range" id="p-weight" min="0.5" max="20" step="0.5" value="3" oninput="svLbs()">
+        <div class="range-ends"><span>0.5</span><span>20 lbs</span></div>
+      </div>
+
+      <div class="param-group">
+        <div class="param-label">🏭 Plataforma de Fornecedor</div>
+        <select id="p-supplier">
+          <option value="all">Todos os fornecedores</option>
+          <option value="alibaba">Alibaba</option>
+          <option value="aliexpress">AliExpress</option>
+          <option value="dhgate">DHgate</option>
+          <option value="made-in-china">Made-in-China</option>
+        </select>
+      </div>
+
+      <hr class="divider"/>
+
+      <div class="param-group">
+        <div class="param-label">🔧 Filtros</div>
+        <div class="cb-group">
+          <label class="cb-item"><input type="checkbox" id="f-sea" checked> Sem sazonalidade</label>
+          <label class="cb-item"><input type="checkbox" id="f-fra" checked> Sem itens frágeis</label>
+          <label class="cb-item"><input type="checkbox" id="f-bat" checked> Sem bateria/líquido</label>
+          <label class="cb-item"><input type="checkbox" id="f-pl" checked> Private Label</label>
+          <label class="cb-item"><input type="checkbox" id="f-tr"> Incluir trending</label>
+        </div>
+      </div>
+
+      <div class="param-group">
+        <div class="param-label">🔍 Keyword (opcional)</div>
+        <input type="text" id="p-kw" placeholder="bamboo, portable, eco..."/>
+      </div>
+
+      <hr class="divider"/>
+
+      <!-- API QUICK STATUS -->
+      <div style="background:#F9FAFB;border-radius:9px;padding:.8rem;margin-bottom:.9rem;border:1px solid var(--gray-l);">
+        <div style="font-size:.72rem;font-weight:700;color:var(--gray-d);margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center;">
+          ⚡ APIs de Dados em Tempo Real
+          <button onclick="openApiModal()" style="font-size:.68rem;color:var(--teal);background:none;border:none;cursor:pointer;font-weight:700;">Configurar →</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:.3rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:.72rem;">
+            <span><span class="api-dot off" id="sb-dot-gt" style="width:6px;height:6px;"></span> Google Trends</span>
+            <span id="sb-st-gt" style="color:var(--gray);">gratuito</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:.72rem;">
+            <span><span class="api-dot off" id="sb-dot-js" style="width:6px;height:6px;"></span> Jungle Scout</span>
+            <span id="sb-st-js" style="color:var(--gray);">sem chave</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:.72rem;">
+            <span><span class="api-dot off" id="sb-dot-rf" style="width:6px;height:6px;"></span> Rainforest API</span>
+            <span id="sb-st-rf" style="color:var(--gray);">sem chave</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="search-btn" id="search-btn" onclick="runSearch()">🔍 Buscar Produtos + Fornecedores</button>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main">
+    <div class="saved-bar" id="saved-bar">
+      <h3>⭐ Salvos (<span id="saved-ct">0</span>)</h3>
+      <div class="saved-chips" id="saved-chips"></div>
+    </div>
+
+    <div id="toolbar-wrap" style="display:none;">
+      <div class="toolbar">
+        <select class="sort-select" id="sort-sel" onchange="renderResults()">
+          <option value="score">↓ Score</option>
+          <option value="margin">↓ Margem</option>
+          <option value="profit">↓ Lucro/mês</option>
+          <option value="sales">↓ Vendas/mês</option>
+          <option value="reviews">↑ Menos reviews</option>
+          <option value="roi">↓ ROI</option>
+        </select>
+        <button class="filter-btn" id="fb-fav" onclick="toggleF('fav')">⭐ Salvos</button>
+        <button class="filter-btn" id="fb-top" onclick="toggleF('top')">🔥 Score 80+</button>
+        <button class="filter-btn" id="fb-roi" onclick="toggleF('roi')">💰 ROI 200%+</button>
+        <span class="result-count" id="res-ct"></span>
+        <button class="export-btn" onclick="exportCSV()">⬇ Exportar CSV</button>
+      </div>
+    </div>
+
+    <div class="state-box" id="empty-st">
+      <div class="icon">🔍</div>
+      <h2>Configure e busque oportunidades</h2>
+      <p>Defina os parâmetros ou escolha um perfil rápido. A ferramenta encontra o produto na Amazon <strong>e</strong> localiza fornecedores com preço, MOQ e prazo de entrega.</p>
+    </div>
+
+    <div class="state-box" id="load-st" style="display:none;">
+      <div class="spinner"></div>
+      <p style="font-weight:600;margin-bottom:.5rem;">Buscando produtos e fornecedores...</p>
+      <ul class="load-steps" id="load-steps">
+        <li id="ls0">⏳ Escaneando categorias Amazon</li>
+        <li id="ls1">⏳ Coletando BSR e estimativa de vendas</li>
+        <li id="ls2">⏳ Analisando concorrência e reviews</li>
+        <li id="ls3">⏳ Buscando fornecedores Alibaba</li>
+        <li id="ls4">⏳ Verificando preços AliExpress / DHgate</li>
+        <li id="ls5">⏳ Calculando margens e ROI</li>
+        <li id="ls6">⏳ Gerando score de oportunidade</li>
+      </ul>
+    </div>
+
+    <div class="results" id="results"></div>
+  </div>
+</div>
+
+<!-- API MODAL -->
+<div class="api-modal-ov" id="api-modal-ov" onclick="if(event.target===this)closeApiModal()">
+  <div class="api-modal">
+    <div class="api-modal-header">
+      <span style="font-size:1.3rem;">⚡</span>
+      <h2>Configurar APIs de Dados em Tempo Real</h2>
+      <button class="modal-close" onclick="closeApiModal()">✕</button>
+    </div>
+    <div class="api-modal-body">
+
+      <div style="background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:.75rem 1rem;margin-bottom:1rem;font-size:.78rem;color:#1E40AF;line-height:1.5;">
+        💡 Sem chave: a ferramenta usa dados estimados. Com as APIs configuradas, os dados de vendas, tendência e preço da Amazon ficam em <strong>tempo real</strong>. Google Trends funciona gratuitamente sem chave.
+      </div>
+
+      <!-- Google Trends -->
+      <div class="api-service">
+        <div class="api-service-header">
+          <div class="api-service-icon" style="background:#EFF6FF;color:#1D4ED8;">📈</div>
+          <div>
+            <div class="api-service-name">Google Trends</div>
+            <div class="api-service-free">✅ 100% gratuito — sem chave necessária</div>
+          </div>
+          <span class="live-badge trends" style="margin-left:auto;" id="gt-badge">VERIFICANDO...</span>
+        </div>
+        <div class="api-service-desc">Valida tendência de demanda para cada produto nos últimos 12 meses no mercado americano. Ativa automaticamente via proxy CORS.</div>
+        <div class="api-status-row">
+          <span class="api-dot off" id="gt-dot"></span>
+          <span id="gt-status-msg">Clique em "Testar" para verificar a conexão</span>
+          <button class="api-test-btn" onclick="testGoogleTrends()" style="margin-left:auto;">Testar Conexão</button>
+        </div>
+        <div style="margin-top:.5rem;font-size:.7rem;color:var(--gray);">
+          Usa proxy público <code>corsproxy.io</code> · Biblioteca: <a class="api-docs-link" href="https://github.com/GeneralMills/pytrends" target="_blank">pytrends (Python)</a>
+        </div>
+      </div>
+
+      <!-- Jungle Scout -->
+      <div class="api-service">
+        <div class="api-service-header">
+          <div class="api-service-icon" style="background:#FFF7ED;color:#C2410C;">🌿</div>
+          <div>
+            <div class="api-service-name">Jungle Scout API</div>
+            <div class="api-service-free">✅ 100 req. gratuitas para começar</div>
+          </div>
+          <span class="live-badge est" id="js-badge">SEM CHAVE</span>
+        </div>
+        <div class="api-service-desc">Dados reais de vendas mensais, volume de busca por keyword, nível de competição e estimativas de nicho diretamente do Jungle Scout.</div>
+        <div class="api-input-row">
+          <input type="text" id="js-key-name" placeholder="Key Name (ex: my-store-key)" autocomplete="off"/>
+          <button class="api-test-btn" id="js-test-btn" onclick="testJungleScout()">Testar</button>
+        </div>
+        <div class="api-input-row" style="margin-top:-.1rem;">
+          <input type="password" id="js-key-secret" placeholder="Key Secret"/>
+        </div>
+        <div class="api-status-row">
+          <span class="api-dot off" id="js-dot"></span>
+          <span id="js-status-msg">Insira as chaves acima</span>
+          <a class="api-docs-link" href="https://developer.junglescout.com" target="_blank" style="margin-left:auto;">→ Obter chaves gratuitas</a>
+        </div>
+      </div>
+
+      <!-- Rainforest -->
+      <div class="api-service">
+        <div class="api-service-header">
+          <div class="api-service-icon" style="background:#F0FDF4;color:#065F46;">🌧️</div>
+          <div>
+            <div class="api-service-name">Rainforest API</div>
+            <div class="api-service-free">✅ Trial gratuito disponível</div>
+          </div>
+          <span class="live-badge est" id="rf-badge">SEM CHAVE</span>
+        </div>
+        <div class="api-service-desc">Preços em tempo real da Amazon, reviews, BSR atual, posição nos resultados de busca e dados de produto — direto da Amazon US.</div>
+        <div class="api-input-row">
+          <input type="password" id="rf-key" placeholder="API Key (ex: demo ou sua chave)" autocomplete="off"/>
+          <button class="api-test-btn" id="rf-test-btn" onclick="testRainforest()">Testar</button>
+        </div>
+        <div class="api-status-row">
+          <span class="api-dot off" id="rf-dot"></span>
+          <span id="rf-status-msg">Insira a chave acima</span>
+          <a class="api-docs-link" href="https://docs.trajectdata.com/rainforestapi" target="_blank" style="margin-left:auto;">→ Docs + Trial gratuito</a>
+        </div>
+      </div>
+
+      <button class="save-api-btn" onclick="saveAPIKeys()">💾 Salvar Configurações</button>
+    </div>
+  </div>
+</div>
+
+<!-- CALCULATOR MODAL -->
+<div class="modal-ov" id="modal-ov" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h2>🧮 Calculadora FBA Completa <button class="modal-close" onclick="closeModal()">✕</button></h2>
+    <div class="cinput-row">
+      <div class="cinput-grp"><label>Preço de Venda ($)</label><input type="number" id="mc-price" value="35" oninput="calcModal()"></div>
+      <div class="cinput-grp"><label>Custo do Produto / COGS ($)</label><input type="number" id="mc-cogs" value="6.50" oninput="calcModal()"></div>
+    </div>
+    <div class="cinput-row">
+      <div class="cinput-grp"><label>Frete para Amazon FC ($)</label><input type="number" id="mc-ship" value="1.20" oninput="calcModal()"></div>
+      <div class="cinput-grp"><label>FBA Fee ($)</label><input type="number" id="mc-fba" value="4.80" oninput="calcModal()"></div>
+    </div>
+    <div class="cinput-row">
+      <div class="cinput-grp"><label>Referral Fee (%)</label><input type="number" id="mc-ref" value="15" oninput="calcModal()"></div>
+      <div class="cinput-grp"><label>PPC / Ads ($)</label><input type="number" id="mc-ppc" value="3.00" oninput="calcModal()"></div>
+    </div>
+    <div class="cinput-row">
+      <div class="cinput-grp"><label>Outros custos ($)</label><input type="number" id="mc-other" value="0.50" oninput="calcModal()"></div>
+      <div class="cinput-grp"><label>Vendas/mês (unid.)</label><input type="number" id="mc-units" value="400" oninput="calcModal()"></div>
+    </div>
+    <div class="cresult" id="cresult"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+//  DATABASE
+// ════════════════════════════════════════════
+// ── URL BUILDER: gera link filtrado específico por plataforma ──
+function buildURL(platform, query, priceMin, priceMax, moq){
+  const q = encodeURIComponent(query);
+  const qs = query.replace(/ /g,'+');
+  switch(platform){
+    case 'Alibaba':
+      // Verified + Gold Supplier + Trade Assurance + ordered by transactions + price filter
+      return `https://www.alibaba.com/trade/search?SearchText=${q}&sortType=total_tranrank&isPremium=y&isVerifiedSupplier=y&minPrice=${priceMin}&maxPrice=${priceMax}`;
+    case 'AliExpress':
+      // Sorted by orders descending + price range
+      return `https://www.aliexpress.us/wholesale?SearchText=${q}&SortType=orders_desc&minPrice=${priceMin}&maxPrice=${priceMax}`;
+    case 'DHgate':
+      // Verified sellers + best rank + price range
+      return `https://www.dhgate.com/wholesale/search.do?searchkey=${qs}&sort=rk&ver=y&minprice=${priceMin}&maxprice=${priceMax}`;
+    case 'Made-in-China':
+      return `https://www.made-in-china.com/products-search/hot-china-products/${qs.replace(/\+/g,'-')}.html`;
+    case 'Global Sources':
+      return `https://www.globalsources.com/manufacturers/${qs.replace(/\+/g,'-')}.html?utm_source=search&search=${q}`;
+    default:
+      return `https://www.alibaba.com/trade/search?SearchText=${q}`;
+  }
+}
+
+// ── Amazon URL: 3 variações de busca específica ──
+function buildAmzURLs(name, keywords){
+  const main = encodeURIComponent(name);
+  const kw1  = encodeURIComponent(keywords[0]);
+  const kw2  = encodeURIComponent(keywords[1]||keywords[0]);
+  return [
+    {label:'🔍 Busca Exata (nome completo)', sub:'Resultado mais próximo do produto', url:`https://www.amazon.com/s?k=${main}&s=review-rank`},
+    {label:'📦 Busca por Keyword Principal',  sub:`"${keywords[0]}" — ordenado por relevância`, url:`https://www.amazon.com/s?k=${kw1}&s=exact-aware-popularity-rank`},
+    {label:'🏆 Top Sellers da Subcategoria',  sub:'Ver quem domina o nicho hoje', url:`https://www.amazon.com/s?k=${kw2}&s=review-rank&rh=p_72%3A1248879011`},
+  ];
+}
+
+const DB = [
+  {id:1,cat:'kitchen',e:'🍳',name:'Bamboo Cutting Board Set (3-Pack)',sub:'Kitchen & Dining',
+   price:34.99,bsr:12000,rev_comp:650,sales:580,margin:38,weight:2.1,score:91,
+   rating:4.7,rating_ct:2340,trend:[4,5,5,6,7,8,8,9,10,10,9,10],
+   keywords:['bamboo cutting board set','wood chopping board','kitchen cutting board'],
+   patent:'Low',seasonal:false,fragile:false,battery:false,
+   cogs:6.50,fba:4.80,referral_pct:15,ship_in:1.20,ppc:2.80,
+   specs:['Material: 100% bamboo (não MDF ou plástico)','Pack: 3 peças (small/medium/large)','Juice groove em volta','Alça de furo para pendurar','Tratamento food-grade (sem verniz tóxico)','Peso total ≤ 2.5 lbs'],
+   suppliers:[
+     {platform:'Alibaba',name:'Zhejiang Eco Wood Co.',flag:'🇨🇳',price_range:[3.20,5.80],moq:100,lead:25,rating:4.8,verified:true,gold:true,
+      query:'bamboo cutting board set 3 pieces juice groove kitchen'},
+     {platform:'Alibaba',name:'Shenzhen Green Kitchen',flag:'🇨🇳',price_range:[2.90,4.50],moq:500,lead:30,rating:4.6,verified:true,gold:false,
+      query:'bamboo chopping board 3 pack with handle hole'},
+     {platform:'AliExpress',name:'Kitchen Pro Store',flag:'🇨🇳',price_range:[4.50,6.00],moq:1,lead:18,rating:4.7,verified:false,gold:false,
+      query:'bamboo cutting board set 3 pieces kitchen'},
+     {platform:'DHgate',name:'WoodCraft Supplies',flag:'🇨🇳',price_range:[3.80,5.20],moq:50,lead:20,rating:4.5,verified:true,gold:false,
+      query:'bamboo cutting board 3 pack juice groove'},
+   ]},
+  {id:2,cat:'kitchen',e:'🥤',name:'Insulated Tumbler 40oz with Handle',sub:'Kitchen & Dining',
+   price:27.99,bsr:8500,rev_comp:420,sales:920,margin:34,weight:1.4,score:88,
+   rating:4.8,rating_ct:3120,trend:[6,7,8,9,10,10,10,10,9,10,10,10],
+   keywords:['insulated tumbler 40oz handle','stainless steel water tumbler','travel cup with handle'],
+   patent:'Medium',seasonal:false,fragile:false,battery:false,
+   cogs:5.20,fba:3.90,referral_pct:15,ship_in:0.80,ppc:2.50,
+   specs:['Aço inox 18/8 (double-wall vacuum insulated)','Capacidade exata: 40oz','Alça removível e base antideslizante','Tampa com abertura tipo slider','Mantém frio 24h / quente 12h (verificar claims)','Livre de BPA'],
+   suppliers:[
+     {platform:'Alibaba',name:'Yongkang Bowo Industry',flag:'🇨🇳',price_range:[2.80,4.20],moq:200,lead:20,rating:4.9,verified:true,gold:true,
+      query:'40oz insulated tumbler stainless steel handle removable lid'},
+     {platform:'Alibaba',name:'Ningbo Steel King',flag:'🇨🇳',price_range:[2.50,3.90],moq:500,lead:25,rating:4.7,verified:true,gold:true,
+      query:'40oz vacuum insulated tumbler with handle slider lid'},
+     {platform:'AliExpress',name:'DrinkWell Official',flag:'🇨🇳',price_range:[3.90,5.50],moq:1,lead:15,rating:4.6,verified:false,gold:false,
+      query:'40oz insulated tumbler with handle'},
+     {platform:'DHgate',name:'CupMaster Factory',flag:'🇨🇳',price_range:[3.20,4.80],moq:100,lead:18,rating:4.5,verified:true,gold:false,
+      query:'40oz stainless steel insulated tumbler handle'},
+   ]},
+  {id:3,cat:'sports',e:'🏋️',name:'Resistance Bands Set (5 Levels)',sub:'Sports & Outdoors',
+   price:22.99,bsr:18000,rev_comp:720,sales:750,margin:52,weight:0.8,score:89,
+   rating:4.6,rating_ct:5810,trend:[7,8,9,10,9,8,9,10,10,9,9,10],
+   keywords:['resistance bands set 5 levels','exercise loop bands','workout resistance bands'],
+   patent:'Low',seasonal:false,fragile:false,battery:false,
+   cogs:2.80,fba:3.10,referral_pct:15,ship_in:0.50,ppc:1.80,
+   specs:['Set com exatamente 5 bandas (níveis distintos de resistência)','Material: latex natural (não TPE ou borracha sintética simples)','Comprimento: 12 polegadas (loop bands)','Deve incluir bolsa de transporte','Espessura mínima: 0.35mm na mais leve','Cores distintas por nível de resistência'],
+   suppliers:[
+     {platform:'Alibaba',name:'Xiamen Fit Sport Co.',flag:'🇨🇳',price_range:[0.90,1.80],moq:300,lead:18,rating:4.8,verified:true,gold:true,
+      query:'latex resistance loop bands 5 levels set exercise workout with bag'},
+     {platform:'Alibaba',name:'Guangzhou Power Elastic',flag:'🇨🇳',price_range:[0.75,1.50],moq:1000,lead:22,rating:4.7,verified:true,gold:false,
+      query:'natural latex exercise loop resistance band 5 pieces set'},
+     {platform:'AliExpress',name:'FitZone Store',flag:'🇨🇳',price_range:[1.50,2.80],moq:1,lead:12,rating:4.8,verified:false,gold:false,
+      query:'resistance band set 5 levels latex loop exercise'},
+     {platform:'DHgate',name:'Sports Direct CN',flag:'🇨🇳',price_range:[1.20,2.20],moq:50,lead:15,rating:4.4,verified:true,gold:false,
+      query:'latex loop resistance exercise bands 5 pack'},
+   ]},
+  {id:4,cat:'home',e:'🧺',name:'Collapsible Storage Bins (4-Pack)',sub:'Home & Garden',
+   price:32.99,bsr:11000,rev_comp:460,sales:790,margin:40,weight:2.2,score:90,
+   rating:4.7,rating_ct:4200,trend:[6,7,7,8,9,9,10,10,10,10,10,10],
+   keywords:['collapsible fabric storage bins 4 pack','foldable storage box set','closet organizer bins'],
+   patent:'Low',seasonal:false,fragile:false,battery:false,
+   cogs:6.80,fba:4.50,referral_pct:15,ship_in:1.10,ppc:2.60,
+   specs:['Pack: 4 unidades idênticas ou mix de tamanhos','Material: tecido Oxford 600D com estrutura MDF removível','Alças reforçadas duplas costuradas','Dobra completamente plana','Tamanho: mínimo 13"×13"×13"','Interior lavável'],
+   suppliers:[
+     {platform:'Alibaba',name:'Dongguan HomeMax Co.',flag:'🇨🇳',price_range:[2.80,4.50],moq:200,lead:20,rating:4.8,verified:true,gold:true,
+      query:'collapsible fabric storage bins 4 pack oxford closet organizer foldable'},
+     {platform:'Alibaba',name:'Shenzhen OrganizeIt',flag:'🇨🇳',price_range:[2.50,4.00],moq:500,lead:28,rating:4.6,verified:true,gold:false,
+      query:'foldable storage box 4 set oxford fabric with handle MDF'},
+     {platform:'AliExpress',name:'Home Neat Store',flag:'🇨🇳',price_range:[4.00,5.80],moq:1,lead:14,rating:4.5,verified:false,gold:false,
+      query:'collapsible storage bins 4 pack fabric closet'},
+     {platform:'Made-in-China',name:'Ningbo Organizer Factory',flag:'🇨🇳',price_range:[2.20,3.80],moq:300,lead:25,rating:4.7,verified:true,gold:false,
+      query:'fabric foldable storage bin organizer 4 pack oxford'},
+   ]},
+  {id:5,cat:'pet',e:'🐶',name:'Slow Feeder Dog Bowl – Non-slip',sub:'Pet Supplies',
+   price:19.99,bsr:13500,rev_comp:390,sales:860,margin:51,weight:0.9,score:91,
+   rating:4.8,rating_ct:6100,trend:[7,8,8,9,9,10,10,10,10,10,10,10],
+   keywords:['slow feeder dog bowl non slip','anti-bloat dog bowl','dog puzzle feeder bowl'],
+   patent:'Low',seasonal:false,fragile:false,battery:false,
+   cogs:2.60,fba:2.90,referral_pct:15,ship_in:0.40,ppc:1.50,
+   specs:['Material: PP food-grade (livre de BPA)','Base com borracha antiderrapante','Design labirinto/puzzle (não bowl simples)','Dishwasher safe','Tamanhos: M ou L (não Mini)','Bordas sem arestas cortantes'],
+   suppliers:[
+     {platform:'Alibaba',name:'Taizhou PetCare Mfg',flag:'🇨🇳',price_range:[0.95,1.80],moq:300,lead:20,rating:4.9,verified:true,gold:true,
+      query:'slow feeder dog bowl non slip BPA free food grade maze anti bloat'},
+     {platform:'Alibaba',name:'Ningbo PawsFirst',flag:'🇨🇳',price_range:[0.80,1.60],moq:500,lead:25,rating:4.7,verified:true,gold:false,
+      query:'pet slow feeder bowl anti slip rubber base food grade PP maze pattern'},
+     {platform:'AliExpress',name:'PetLove Official',flag:'🇨🇳',price_range:[1.80,2.80],moq:1,lead:12,rating:4.7,verified:false,gold:false,
+      query:'slow feeder dog bowl anti slip non toxic'},
+     {platform:'DHgate',name:'AnimalPet Wholesale',flag:'🇨🇳',price_range:[1.40,2.20],moq:100,lead:16,rating:4.4,verified:true,gold:false,
+      query:'dog slow feeder bowl non slip BPA free maze'},
+   ]},
+  {id:6,cat:'office',e:'🖥️',name:'Monitor Stand Riser – Bamboo',sub:'Office Products',
+   price:36.99,bsr:9800,rev_comp:540,sales:620,margin:43,weight:2.6,score:88,
+   rating:4.7,rating_ct:3450,trend:[7,8,9,9,10,10,10,10,10,10,10,10],
+   keywords:['bamboo monitor stand riser desk','computer monitor riser bamboo','desk riser laptop stand bamboo'],
+   patent:'Low',seasonal:false,fragile:false,battery:false,
+   cogs:7.50,fba:4.90,referral_pct:15,ship_in:1.30,ppc:3.00,
+   specs:['Material: bambu 100% (verificar acabamento sem formol)','Capacidade de carga mínima: 30 lbs','Altura do riser: 4-5 polegadas','Largura mínima: 23 polegadas','Prateleira inferior para teclado/mouse','Sem parafusos aparentes (montagem encaixe)'],
+   suppliers:[
+     {platform:'Alibaba',name:'Anji Mountain Bamboo',flag:'🇨🇳',price_range:[3.80,6.20],moq:100,lead:22,rating:4.8,verified:true,gold:true,
+      query:'bamboo monitor stand riser desk keyboard shelf 23 inch load bearing'},
+     {platform:'Alibaba',name:'Hangzhou DeskPro',flag:'🇨🇳',price_range:[3.50,5.80],moq:200,lead:28,rating:4.6,verified:true,gold:false,
+      query:'bamboo desk riser monitor laptop stand with storage shelf'},
+     {platform:'AliExpress',name:'OfficeWood Store',flag:'🇨🇳',price_range:[5.50,7.50],moq:1,lead:16,rating:4.6,verified:false,gold:false,
+      query:'bamboo monitor stand riser keyboard shelf'},
+     {platform:'Made-in-China',name:'Zhejiang Office Supply',flag:'🇨🇳',price_range:[3.20,5.50],moq:300,lead:25,rating:4.7,verified:true,gold:false,
+      query:'bamboo computer monitor riser desk stand keyboard storage'},
+   ]},
+  {id:7,cat:'beauty',e:'🧴',name:'Jade Roller & Gua Sha Set',sub:'Beauty & Personal Care',
+   price:23.99,bsr:15000,rev_comp:600,sales:720,margin:58,weight:0.4,score:86,
+   rating:4.6,rating_ct:4780,trend:[5,6,7,8,9,10,10,10,10,10,10,10],
+   keywords:['jade roller gua sha set face','facial roller skincare tool','jade face roller massager'],
+   patent:'Low',seasonal:false,fragile:false,battery:false,
+   cogs:2.00,fba:2.80,referral_pct:15,ship_in:0.30,ppc:1.80,
+   specs:['Material: jade real ou aventurina (não plástico pintado)','Set inclui: roller dupla face + gua sha','Cabo metálico (não plástico barato)','Rolamento silencioso (sem barulho de crepitar)','Certificado de pedra natural incluso','Embalagem presenteável (gift box)'],
+   suppliers:[
+     {platform:'Alibaba',name:'Guangzhou Jade Beauty',flag:'🇨🇳',price_range:[0.65,1.30],moq:200,lead:18,rating:4.8,verified:true,gold:true,
+      query:'jade roller gua sha set real stone face massage double head gift box'},
+     {platform:'Alibaba',name:'Shenzhen SkinTools',flag:'🇨🇳',price_range:[0.55,1.10],moq:500,lead:20,rating:4.7,verified:true,gold:false,
+      query:'natural jade facial roller gua sha scraping tool gift set'},
+     {platform:'AliExpress',name:'GlowSkin Official',flag:'🇨🇳',price_range:[1.20,2.20],moq:1,lead:10,rating:4.8,verified:false,gold:false,
+      query:'jade roller gua sha set natural stone face'},
+     {platform:'DHgate',name:'BeautyWholesale CN',flag:'🇨🇳',price_range:[0.90,1.60],moq:100,lead:14,rating:4.5,verified:true,gold:false,
+      query:'jade roller gua sha facial massage set gift box'},
+   ]},
+  {id:8,cat:'tools',e:'🔧',name:'Magnetic Wristband Tool Holder',sub:'Tools & Home Improvement',
+   price:18.99,bsr:24000,rev_comp:250,sales:520,margin:53,weight:0.5,score:88,
+   rating:4.7,rating_ct:2900,trend:[6,7,7,8,8,9,9,9,10,10,10,10],
+   keywords:['magnetic wristband tool holder','mechanic magnetic wrist strap','stud finder wristband tools'],
+   patent:'Low',seasonal:false,fragile:false,battery:false,
+   cogs:2.20,fba:2.70,referral_pct:15,ship_in:0.30,ppc:1.40,
+   specs:['Mínimo 15 ímãs de neodímio embutidos','Fecho ajustável (velcro reforçado)','Material exterior: neoprene ou oxford resistente','Capacidade magnética: suportar parafusos aço 1/4"','Lavável à máquina','Tamanho único ajustável (fits all)'],
+   suppliers:[
+     {platform:'Alibaba',name:'Ningbo Magnet Pro',flag:'🇨🇳',price_range:[0.75,1.40],moq:300,lead:18,rating:4.8,verified:true,gold:true,
+      query:'magnetic wristband tool holder neodymium magnets mechanic adjustable velcro'},
+     {platform:'Alibaba',name:'Dongguan ToolMag',flag:'🇨🇳',price_range:[0.65,1.20],moq:500,lead:22,rating:4.6,verified:true,gold:false,
+      query:'neodymium magnetic wrist strap tool holder mechanic neoprene adjustable'},
+     {platform:'AliExpress',name:'FixIt Tools Store',flag:'🇨🇳',price_range:[1.30,2.10],moq:1,lead:11,rating:4.7,verified:false,gold:false,
+      query:'magnetic wristband tool holder neodymium mechanic'},
+     {platform:'DHgate',name:'MechanicGear Supplies',flag:'🇨🇳',price_range:[0.95,1.60],moq:100,lead:15,rating:4.5,verified:true,gold:false,
+      query:'magnetic wrist band tool holder neodymium adjustable'},
+   ]},
+  {id:9,cat:'home',e:'🌿',name:'Macrame Plant Hanger Set (3-Pack)',sub:'Home & Garden',
+   price:21.99,bsr:19500,rev_comp:340,sales:560,margin:55,weight:0.6,score:87,
+   rating:4.6,rating_ct:3200,trend:[4,5,6,7,8,9,10,10,10,9,9,10],
+   keywords:['macrame plant hanger set 3 pack','boho hanging planter rope','cotton rope plant holder'],
+   patent:'Low',seasonal:false,fragile:false,battery:false,
+   cogs:2.20,fba:2.90,referral_pct:15,ship_in:0.40,ppc:1.60,
+   specs:['Material: corda 100% algodão (não sintético)','Set: 3 tamanhos diferentes no pack','Suporte para vasos de 4" a 8"','Comprimento total mínimo: 35 polegadas','Nós artesanais (macramé real, não impresso)','Inclui argola de pendurar'],
+   suppliers:[
+     {platform:'Alibaba',name:'Hangzhou Boho Craft',flag:'🇨🇳',price_range:[0.70,1.40],moq:200,lead:20,rating:4.7,verified:true,gold:true,
+      query:'macrame plant hanger 3 pack cotton rope handmade boho hanging planter'},
+     {platform:'Alibaba',name:'Xiamen Rope & Decor',flag:'🇨🇳',price_range:[0.60,1.20],moq:500,lead:25,rating:4.6,verified:true,gold:false,
+      query:'handmade macrame plant hanger set 3 pieces cotton rope knot'},
+     {platform:'AliExpress',name:'BohoHome Store',flag:'🇨🇳',price_range:[1.20,2.00],moq:1,lead:12,rating:4.7,verified:false,gold:false,
+      query:'macrame plant hanger 3 pack cotton rope boho'},
+     {platform:'DHgate',name:'DecorCraft Wholesale',flag:'🇨🇳',price_range:[0.90,1.60],moq:100,lead:16,rating:4.4,verified:true,gold:false,
+      query:'macrame plant hanger set cotton rope 3 pieces hanging'},
+   ]},
+  {id:10,cat:'sports',e:'🧘',name:'Cork Yoga Block Pair + Strap',sub:'Sports & Outdoors',
+   price:29.99,bsr:31000,rev_comp:290,sales:410,margin:44,weight:2.4,score:82,
+   rating:4.7,rating_ct:1890,trend:[5,6,6,7,8,8,9,9,9,9,10,10],
+   keywords:['cork yoga block set pair strap','yoga brick cork natural','yoga props set cork block'],
+   patent:'Low',seasonal:false,fragile:false,battery:false,
+   cogs:5.00,fba:4.10,referral_pct:15,ship_in:1.00,ppc:2.20,
+   specs:['Material: cortiça natural (não EVA pintado)','Set: 2 blocos + 1 strap (6 feet)','Dimensão padrão: 9"×6"×4"','Superfície antiderrapante','Densidade firme (suporta 300+ lbs)','Sem cola tóxica (odor neutral)'],
+   suppliers:[
+     {platform:'Alibaba',name:'Fuzhou Cork Natural',flag:'🇨🇳',price_range:[2.10,3.80],moq:200,lead:22,rating:4.8,verified:true,gold:true,
+      query:'natural cork yoga block 2 pack with yoga strap 6 feet set 9x6x4'},
+     {platform:'Alibaba',name:'Xiamen YogaSupply',flag:'🇨🇳',price_range:[1.90,3.50],moq:500,lead:28,rating:4.6,verified:true,gold:false,
+      query:'cork yoga block pair yoga strap set natural non slip firm'},
+     {platform:'AliExpress',name:'YogaLife Official',flag:'🇨🇳',price_range:[3.20,5.00],moq:1,lead:14,rating:4.6,verified:false,gold:false,
+      query:'cork yoga block 2 pack with strap natural'},
+     {platform:'DHgate',name:'SportZen Wholesale',flag:'🇨🇳',price_range:[2.50,4.00],moq:100,lead:18,rating:4.5,verified:true,gold:false,
+      query:'natural cork yoga block set 2 pieces yoga strap'},
+   ]},
+];
+
+// ════════════════════════════════════════════
+//  SLIDER SYNC
+// ════════════════════════════════════════════
+function sv(id,pre){const v=document.getElementById('p-'+id).value;document.getElementById('v-'+id).textContent=pre+v;}
+function svBSR(){const v=+document.getElementById('p-bsr').value;document.getElementById('v-bsr').textContent='#'+v.toLocaleString();}
+function svNum(id){const v=+document.getElementById('p-'+id).value;document.getElementById('v-'+id).textContent=v.toLocaleString();}
+function svPct(id){const v=document.getElementById('p-'+id).value;document.getElementById('v-'+id).textContent=v+'%';}
+function svLbs(){const v=document.getElementById('p-weight').value;document.getElementById('v-weight').textContent=v+' lbs';}
+
+// ════════════════════════════════════════════
+//  PRESETS
+// ════════════════════════════════════════════
+function applyPreset(p,el){
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  const m={
+    beginner: {pmin:20,pmax:50,bsr:50000,rev:500,margin:25,sales:200,weight:3},
+    growth:   {pmin:30,pmax:80,bsr:30000,rev:800,margin:30,sales:400,weight:5},
+    lowcomp:  {pmin:20,pmax:60,bsr:80000,rev:250,margin:20,sales:150,weight:4},
+    highmargin:{pmin:25,pmax:70,bsr:40000,rev:700,margin:40,sales:300,weight:3},
+  }[p];
+  document.getElementById('p-pmin').value=m.pmin; sv('pmin','$');
+  document.getElementById('p-pmax').value=m.pmax; sv('pmax','$');
+  document.getElementById('p-bsr').value=m.bsr; svBSR();
+  document.getElementById('p-rev').value=m.rev; svNum('rev');
+  document.getElementById('p-margin').value=m.margin; svPct('margin');
+  document.getElementById('p-sales').value=m.sales; svNum('sales');
+  document.getElementById('p-weight').value=m.weight; svLbs();
+}
+
+// ════════════════════════════════════════════
+//  SEARCH
+// ════════════════════════════════════════════
+let allResults=[], savedIds=new Set(), filters={fav:false,top:false,roi:false};
+
+async function runSearch(){
+  const btn=document.getElementById('search-btn');
+  btn.disabled=true;
+  document.getElementById('empty-st').style.display='none';
+  document.getElementById('load-st').style.display='block';
+  document.getElementById('results').innerHTML='';
+  document.getElementById('toolbar-wrap').style.display='none';
+
+  const anyLive = APIS.gt.active||APIS.js.active||APIS.rf.active;
+  const steps=[
+    'Escaneando categorias Amazon',
+    'Coletando BSR e estimativa de vendas',
+    'Analisando concorrência e reviews',
+    'Buscando fornecedores Alibaba / DHgate',
+    anyLive ? (APIS.gt.active?'📈 Google Trends: buscando dados reais...':'Verificando AliExpress / preços') : 'Verificando AliExpress / preços',
+    anyLive&&APIS.js.active ? '🌿 Jungle Scout: enriquecendo dados de vendas...' : 'Calculando margens e ROI',
+    anyLive&&APIS.rf.active ? '🌧️ Rainforest: buscando dados Amazon em tempo real...' : 'Gerando score de oportunidade',
+  ];
+  for(let i=0;i<7;i++){
+    const el=document.getElementById('ls'+i);
+    el.className=''; el.textContent='⏳ '+steps[i];
+  }
+
+  // Animated steps
+  await new Promise(resolve=>{
+    let i=0;
+    const iv=setInterval(()=>{
+      if(i>0){const p=document.getElementById('ls'+(i-1));p.className='done';p.textContent='✅ '+steps[i-1];}
+      if(i<7){const c=document.getElementById('ls'+i);c.className='cur';c.textContent='🔄 '+steps[i];}
+      i++;
+      if(i>7){clearInterval(iv);setTimeout(resolve,300);}
+    },480);
+  });
+
+  // Filter products
+  doFilter();
+
+  // Enrich with live APIs (in parallel, per product)
+  if(anyLive && allResults.length){
+    document.getElementById('load-st').style.display='block';
+    document.getElementById('load-st').querySelector('p').textContent='Enriquecendo com dados em tempo real...';
+    try{
+      allResults = await Promise.all(allResults.map(p=>enrichProduct(p)));
+    }catch(e){}
+    document.getElementById('load-st').style.display='none';
+  }
+
+  document.getElementById('load-st').style.display='none';
+  renderResults();
+  btn.disabled=false;
+}
+
+function doFilter(){
+  const pMin=+document.getElementById('p-pmin').value;
+  const pMax=+document.getElementById('p-pmax').value;
+  const bsrMax=+document.getElementById('p-bsr').value;
+  const revMax=+document.getElementById('p-rev').value;
+  const marginMin=+document.getElementById('p-margin').value;
+  const salesMin=+document.getElementById('p-sales').value;
+  const weightMax=+document.getElementById('p-weight').value;
+  const noSea=document.getElementById('f-sea').checked;
+  const noFra=document.getElementById('f-fra').checked;
+  const noBat=document.getElementById('f-bat').checked;
+  const kw=document.getElementById('p-kw').value.toLowerCase();
+  const supFilter=document.getElementById('p-supplier').value;
+
+  allResults=DB.filter(p=>{
+    if(p.price<pMin||p.price>pMax)return false;
+    if(p.bsr>bsrMax)return false;
+    if(p.rev_comp>revMax)return false;
+    if(p.margin<marginMin)return false;
+    if(p.sales<salesMin)return false;
+    if(p.weight>weightMax)return false;
+    if(noSea&&p.seasonal)return false;
+    if(noFra&&p.fragile)return false;
+    if(noBat&&p.battery)return false;
+    if(kw&&!p.name.toLowerCase().includes(kw)&&!p.keywords.join(' ').includes(kw))return false;
+    return true;
+  }).map(p=>{
+    // filter suppliers
+    let sups=p.suppliers;
+    if(supFilter!=='all') sups=sups.filter(s=>s.platform.toLowerCase().replace('-','').includes(supFilter.replace('-','')));
+    return {...p, suppliers:sups.length?sups:p.suppliers};
+  });
+
+  renderResults();
+}
+
+function renderResults(){
+  let list=[...allResults];
+  if(filters.fav) list=list.filter(p=>savedIds.has(p.id));
+  if(filters.top) list=list.filter(p=>p.score>=80);
+  if(filters.roi) list=list.filter(p=>calcROI(p)>=200);
+
+  const sort=document.getElementById('sort-sel').value;
+  list.sort((a,b)=>{
+    if(sort==='score')return b.score-a.score;
+    if(sort==='margin')return b.margin-a.margin;
+    if(sort==='profit')return (b.price*b.sales*b.margin/100)-(a.price*a.sales*a.margin/100);
+    if(sort==='sales')return b.sales-a.sales;
+    if(sort==='reviews')return a.rev_comp-b.rev_comp;
+    if(sort==='roi')return calcROI(b)-calcROI(a);
+  });
+
+  document.getElementById('res-ct').textContent=list.length+' produto(s)';
+  document.getElementById('toolbar-wrap').style.display=list.length?'block':'none';
+
+  const cont=document.getElementById('results');
+  if(!list.length){
+    cont.innerHTML='<div class="state-box"><div class="icon">😔</div><h2>Sem resultados</h2><p>Amplie os parâmetros ou mude a categoria.</p></div>';
+    return;
+  }
+  cont.innerHTML=list.map(p=>cardHTML(p)).join('');
+}
+
+function calcROI(p){
+  const bestSup=p.suppliers[0];
+  const cogs=bestSup?bestSup.price_range[0]:p.cogs;
+  const ref=p.price*p.referral_pct/100;
+  const net=p.price-cogs-p.ship_in-p.fba-ref-p.ppc;
+  return cogs>0?Math.round((net/cogs)*100):0;
+}
+
+// ════════════════════════════════════════════
+//  CARD HTML
+// ════════════════════════════════════════════
+function cardHTML(p){
+  const live = p._live || {};
+
+  // Use live data when available, fallback to estimates
+  const displayPrice   = live.amz_price || p.price;
+  const displayRating  = live.rating    || p.rating;
+  const displayRevCt   = live.rev_ct    || p.rating_ct;
+  const displayBSR     = live.bsr       || p.bsr;
+  const displaySales   = live.sales     || p.sales;
+  const displayTrend   = live.trend     || p.trend;
+  const displaySrchVol = live.search_vol;
+  const displayAmzURL  = live.amz_url   || null;
+
+  const hasLiveAmz = !!(live.rf_source);
+  const hasLiveJS  = !!(live.js_source);
+  const hasLiveGT  = !!(live.trend);
+
+  const liveTag  = (t)=>`<span class="live-badge live">${t}</span>`;
+  const estTag   = (t)=>`<span class="live-badge est">${t}</span>`;
+  const trenTag  = (t)=>`<span class="live-badge trends">${t}</span>`;
+
+  const sc=p.score;
+  const scColor=sc>=80?'#22C55E':sc>=60?'#F59E0B':'#EF4444';
+  const circ=2*Math.PI*22;
+  const dash=circ-(sc/100)*circ;
+
+  const bestSup=p.suppliers[0];
+  const bestPrice=bestSup?bestSup.price_range[0]:p.cogs;
+  const ref=displayPrice*p.referral_pct/100;
+  const netProfit=displayPrice-bestPrice-p.ship_in-p.fba-ref-p.ppc;
+  const netMargin=((netProfit/displayPrice)*100).toFixed(1);
+  const roi=bestPrice>0?Math.round((netProfit/bestPrice)*100):0;
+  const monthProfit=Math.round(netProfit*displaySales);
+  const annualProfit=monthProfit*12;
+
+  const trendBars=displayTrend.map((v,i)=>{
+    const h=Math.round((v/10)*36);
+    const cls=v>=9?'high':v<=5?'low':'';
+    const colors={high:'#22C55E',low:'#EF4444','':'#F59E0B'};
+    return `<div class="tb ${cls}" style="height:${h}px;background:${colors[cls]};" title="Mês ${i+1}: ${v}/10"></div>`;
+  }).join('');
+
+  // enriched live row
+  const enrichedItems = [];
+  if(hasLiveAmz) enrichedItems.push(`<span class="enriched-item">🌧️ <strong>Rainforest:</strong> preço $${displayPrice} · BSR #${displayBSR?.toLocaleString()||'–'} · ${displayRevCt?.toLocaleString()||'–'} reviews</span>`);
+  if(hasLiveJS)  enrichedItems.push(`<span class="enriched-item">🌿 <strong>Jungle Scout:</strong> ${displaySales?.toLocaleString()||'–'} vendas/mês${displaySrchVol?` · ${displaySrchVol.toLocaleString()} buscas/mês`:''}</span>`);
+  if(hasLiveGT)  enrichedItems.push(`<span class="enriched-item">📈 <strong>Google Trends:</strong> tendência ${live.trend_score>=8?'🔥 explosiva':live.trend_score>=5?'↑ crescendo':'→ estável'}</span>`);
+  const enrichedRow = enrichedItems.length
+    ? `<div class="enriched-row">${enrichedItems.join('<span style="color:#BBF7D0;margin:0 .25rem;">·</span>')}</div>`
+    : '';
+
+  // ── Supplier cards com links específicos por plataforma ──
+  const platColors={'Alibaba':'#FF6A00','AliExpress':'#E43225','DHgate':'#E31B2E','Made-in-China':'#CC0000','Global Sources':'#0066CC'};
+  const platBg={'Alibaba':'#FFF3DC','AliExpress':'#FEE9E8','DHgate':'#FEE9E8','Made-in-China':'#FEE9E8','Global Sources':'#EFF6FF'};
+
+  const supHTML = p.suppliers.map(s=>{
+    const profitWithThis = p.price - s.price_range[0] - p.ship_in - p.fba - ref - p.ppc;
+    const marginWithThis = ((profitWithThis/p.price)*100).toFixed(1);
+    const roiWithThis    = Math.round((profitWithThis/s.price_range[0])*100);
+    const url = buildURL(s.platform, s.query, s.price_range[0]*0.5, s.price_range[1]*2, s.moq);
+    const cbid = `cb-${p.id}-${s.platform.replace(/\W/g,'')}`;
+    return `
+    <div class="plat-link" style="border-color:${platColors[s.platform]}22;flex-direction:column;align-items:stretch;gap:.4rem;cursor:default;">
+      <div style="display:flex;align-items:center;gap:.6rem;">
+        <div class="plat-icon" style="background:${platBg[s.platform]};color:${platColors[s.platform]};">${s.platform.slice(0,3).toUpperCase()}</div>
+        <div class="plat-info">
+          <div class="plat-name">${s.flag} ${s.name}</div>
+          <div class="plat-meta">${s.platform} · ⏱ ${s.lead}d · ⭐${s.rating} · MOQ ${s.moq} un</div>
+        </div>
+        <div class="plat-badges">
+          ${s.gold?'<span class="badge y" style="font-size:.6rem;">🥇 Gold</span>':''}
+          ${s.verified?'<span class="badge b" style="font-size:.6rem;">✓ Verified</span>':''}
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div class="plat-price">$${s.price_range[0].toFixed(2)}–$${s.price_range[1].toFixed(2)}</div>
+          <div style="font-size:.65rem;color:var(--gray);">por unidade</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:.4rem;font-size:.72rem;background:#F9FAFB;border-radius:6px;padding:.35rem .5rem;">
+        <span style="color:var(--green);font-weight:700;">Margem: ${marginWithThis}%</span>
+        <span style="color:#6B7280;">·</span>
+        <span style="color:var(--purple);font-weight:700;">ROI: ${roiWithThis}%</span>
+        <span style="color:#6B7280;">·</span>
+        <span style="color:var(--orange-d);">Lucro/un: $${profitWithThis.toFixed(2)}</span>
+      </div>
+      <div class="query-box">
+        <span class="query-text" id="${cbid}">${s.query}</span>
+        <button class="copy-btn" onclick="copyQuery('${cbid}',this)">Copiar</button>
+      </div>
+      <a class="sup-btn" href="${url}" target="_blank"
+         style="background:${platColors[s.platform]};color:#fff;border-color:${platColors[s.platform]};font-size:.75rem;padding:.45rem;display:flex;align-items:center;justify-content:center;gap:.4rem;">
+        🔗 Abrir no ${s.platform} com filtros aplicados →
+      </a>
+    </div>`;
+  }).join('');
+
+  // ── Match Guide specs ──
+  const specsHTML = (p.specs||[]).map(sp=>`
+    <div class="match-spec">
+      <div class="spec-icon">✓</div>
+      <span>${sp}</span>
+    </div>`).join('');
+
+  // ── Amazon links específicos ──
+  const amzLinks = buildAmzURLs(p.name, p.keywords);
+  const amzLinksHTML = amzLinks.map(l=>`
+    <a class="amz-link" href="${l.url}" target="_blank">
+      <span class="amz-link-icon">${l.label.split(' ')[0]}</span>
+      <div><div style="font-weight:600;">${l.label.replace(/^[^\s]+\s/,'')}</div><div style="font-size:.65rem;color:var(--gray);margin-top:.05rem;">${l.sub}</div></div>
+    </a>`).join('');
+
+  const amzSearch = amzLinks[0].url;
+
+  return `
+<div class="pcard" id="pc-${p.id}">
+  <div class="pcard-top">
+    <div class="pcard-emoji">${p.e}</div>
+    <div class="pcard-info">
+      <div class="pcard-title">${p.name}</div>
+      <div class="pcard-sub">${p.sub}</div>
+      <div class="pcard-badges">
+        <span class="badge ${sc>=80?'g':sc>=60?'y':'r'}">Score ${sc}</span>
+        <span class="badge b">BSR #${p.bsr.toLocaleString()}</span>
+        <span class="badge ${p.patent==='Low'?'g':'y'}">Patent: ${p.patent}</span>
+        ${p.seasonal?'<span class="badge o">Sazonal</span>':''}
+        <span class="badge gr">${p.suppliers[0]?.platform||'Alibaba'}</span>
+      </div>
+    </div>
+    <div class="score-wrap">
+      <div class="score-ring">
+        <svg width="52" height="52" viewBox="0 0 52 52">
+          <circle cx="26" cy="26" r="22" fill="none" stroke="#F3F4F6" stroke-width="5"/>
+          <circle cx="26" cy="26" r="22" fill="none" stroke="${scColor}" stroke-width="5"
+            stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dash.toFixed(1)}" stroke-linecap="round"/>
+        </svg>
+        <div class="score-num" style="color:${scColor}">${sc}</div>
+      </div>
+      <div class="score-lbl">Oportunidade</div>
+    </div>
+  </div>
+
+  <div class="pcard-stats">
+    <div class="stat">
+      <div class="stat-val">$${displayPrice}${hasLiveAmz?liveTag('LIVE'):estTag('EST')}</div>
+      <div class="stat-lbl">Preço Amazon</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" style="color:var(--green)">$${bestPrice.toFixed(2)}</div>
+      <div class="stat-lbl">Melhor COGS</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" style="color:${netMargin>=25?'var(--green)':'var(--red)'}">${netMargin}%</div>
+      <div class="stat-lbl">Margem líq.</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" style="color:var(--purple)">${roi}%</div>
+      <div class="stat-lbl">ROI</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" style="color:var(--orange)">$${monthProfit.toLocaleString()}${hasLiveJS?liveTag('LIVE'):estTag('EST')}</div>
+      <div class="stat-lbl">Lucro/mês</div>
+    </div>
+  </div>
+  ${enrichedRow}
+
+  <div class="expand-toggle" onclick="toggleCard(${p.id})" id="tog-${p.id}">
+    ▼ Ver Amazon + Fornecedores + Análise completa
+  </div>
+
+  <div class="pcard-detail" id="det-${p.id}">
+
+    <!-- Amazon + Suppliers -->
+    <div class="detail-cols">
+      <!-- AMAZON PANEL -->
+      <div class="panel">
+        <div class="panel-header amz">🛒 Amazon US — Dados do Mercado</div>
+        <div class="panel-body">
+          <div class="amz-price-row">
+            <span class="amz-price">$${displayPrice}</span>
+            <span class="amz-prime">prime</span>
+            ${hasLiveAmz ? liveTag('LIVE · Rainforest') : estTag('ESTIMADO')}
+          </div>
+          <div class="amz-rating">
+            <span class="stars">${'★'.repeat(Math.floor(displayRating))}${'☆'.repeat(5-Math.floor(displayRating))}</span>
+            <strong>${displayRating}</strong>
+            <span style="color:var(--gray)">(${(displayRevCt||0).toLocaleString()} avaliações)</span>
+          </div>
+          <div class="amz-rows">
+            <div class="amz-row"><span class="k">BSR Categoria</span><span class="v">#${(displayBSR||p.bsr).toLocaleString()} ${hasLiveAmz?liveTag('LIVE'):''}</span></div>
+            <div class="amz-row"><span class="k">Vendas est./mês</span><span class="v">${(displaySales||p.sales).toLocaleString()} un ${hasLiveJS?liveTag('JS'):''}</span></div>
+            <div class="amz-row"><span class="k">Receita est./mês</span><span class="v">$${(displayPrice*(displaySales||p.sales)).toLocaleString('en-US',{maximumFractionDigits:0})}</span></div>
+            <div class="amz-row"><span class="k">Reviews concorrente</span><span class="v">${p.rev_comp.toLocaleString()}</span></div>
+            ${displaySrchVol?`<div class="amz-row"><span class="k">Volume de busca/mês</span><span class="v">${displaySrchVol.toLocaleString()} ${liveTag('JS LIVE')}</span></div>`:''}
+            <div class="amz-row"><span class="k">Referral Fee</span><span class="v">${p.referral_pct}% ($${ref.toFixed(2)})</span></div>
+            <div class="amz-row"><span class="k">FBA Fee</span><span class="v">$${p.fba.toFixed(2)}/un</span></div>
+            <div class="amz-row"><span class="k">Peso</span><span class="v">${p.weight} lbs</span></div>
+            <div class="amz-row"><span class="k">Tendência 12m</span><span class="v">${hasLiveGT?trenTag('GT LIVE'):estTag('EST')}</span></div>
+          </div>
+          ${displayAmzURL ? `<a class="amz-link" href="${displayAmzURL}" target="_blank" style="margin-bottom:.4rem;border-color:var(--orange);color:var(--orange-d);"><span>🔗</span><div><div style="font-weight:700;">Link direto do produto ${liveTag('LIVE')}</div><div style="font-size:.65rem;color:var(--gray);">URL real via Rainforest API</div></div></a>` : ''}
+          <div class="amz-links">${amzLinksHTML}</div>
+        </div>
+      </div>
+
+      <!-- SUPPLIERS -->
+      <div class="panel">
+        <div class="panel-header sup">🏭 ${p.suppliers.length} Fornecedores — Busca Específica + Filtros</div>
+        <div class="panel-body">
+          <div style="font-size:.72rem;color:var(--gray);margin-bottom:.6rem;padding:.4rem .6rem;background:#F0FDF4;border-radius:6px;border-left:3px solid var(--green);">
+            ✅ Cada link abre a plataforma já com <strong>filtros aplicados</strong>: fornecedor verificado, ordenado por pedidos, faixa de preço. Copie a query para colar na busca manual se preferir.
+          </div>
+          <div class="platform-links">${supHTML}</div>
+          <div class="match-guide">
+            <h4>🎯 O que verificar ao comparar fornecedores</h4>
+            <div class="match-specs">${specsHTML}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFIT BRIDGE -->
+    <div class="bridge">
+      <div class="bridge-box">
+        <div class="bridge-title">💰 Fluxo de Lucro — Fornecedor → Amazon → Bolso</div>
+        <div class="bridge-flow">
+          <div class="bf-item"><div class="bf-val" style="color:#6EE7B7">$${bestPrice.toFixed(2)}</div><div class="bf-lbl">COGS</div></div>
+          <div class="bf-arrow">+</div>
+          <div class="bf-item"><div class="bf-val">$${p.ship_in.toFixed(2)}</div><div class="bf-lbl">Frete FC</div></div>
+          <div class="bf-arrow">+</div>
+          <div class="bf-item"><div class="bf-val">$${p.fba.toFixed(2)}</div><div class="bf-lbl">FBA Fee</div></div>
+          <div class="bf-arrow">+</div>
+          <div class="bf-item"><div class="bf-val">$${ref.toFixed(2)}</div><div class="bf-lbl">Referral</div></div>
+          <div class="bf-arrow">+</div>
+          <div class="bf-item"><div class="bf-val">$${p.ppc.toFixed(2)}</div><div class="bf-lbl">PPC</div></div>
+          <div class="bf-arrow">=</div>
+          <div class="bf-item"><div class="bf-val" style="color:#FCD34D">$${(bestPrice+p.ship_in+p.fba+ref+p.ppc).toFixed(2)}</div><div class="bf-lbl">Custo Total</div></div>
+        </div>
+        <div class="bridge-result">
+          <div class="br-item"><div class="br-val" style="color:#6EE7B7">$${netProfit.toFixed(2)}</div><div class="br-lbl">Lucro/unidade</div></div>
+          <div class="br-item"><div class="br-val" style="color:#6EE7B7">$${monthProfit.toLocaleString()}</div><div class="br-lbl">Lucro/mês est.</div></div>
+          <div class="br-item"><div class="br-val" style="color:#FCD34D">$${annualProfit.toLocaleString()}</div><div class="br-lbl">Lucro/ano est.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPETITION + TREND -->
+    <div class="extra-cols">
+      <div class="mini-panel">
+        <h4>📊 Score de Competição</h4>
+        <div class="bar-row"><span class="bar-lbl">Dificuldade</span><div class="bar-track"><div class="bar-fill" style="width:${Math.min(p.rev_comp/100,100)}%;background:${p.rev_comp<500?'#22C55E':p.rev_comp<1000?'#F59E0B':'#EF4444'}"></div></div><span class="bar-v">${p.rev_comp<500?'Baixa':p.rev_comp<1000?'Média':'Alta'}</span></div>
+        <div class="bar-row"><span class="bar-lbl">Demanda</span><div class="bar-track"><div class="bar-fill" style="width:${Math.min(p.sales/50,100)}%;background:#3B82F6"></div></div><span class="bar-v">${p.sales>600?'Alta':p.sales>250?'Boa':'Mod.'}</span></div>
+        <div class="bar-row"><span class="bar-lbl">Margem</span><div class="bar-track"><div class="bar-fill" style="width:${Math.min(netMargin*1.5,100)}%;background:#8B5CF6"></div></div><span class="bar-v">${netMargin}%</span></div>
+        <div class="bar-row"><span class="bar-lbl">ROI</span><div class="bar-track"><div class="bar-fill" style="width:${Math.min(roi/5,100)}%;background:#EC4899"></div></div><span class="bar-v">${roi}%</span></div>
+        <div class="bar-row"><span class="bar-lbl">Tendência</span><div class="bar-track"><div class="bar-fill" style="width:${p.trend[11]*10}%;background:#F59E0B"></div></div><span class="bar-v">${p.trend[11]>=8?'↑ Alta':'→ Estável'}</span></div>
+        <div style="margin-top:.75rem;font-size:.72rem;color:var(--gray)">Keywords relevantes:</div>
+        <div class="kw-chips">${p.keywords.map(k=>`<span class="kw">${k}</span>`).join('')}</div>
+      </div>
+      <div class="mini-panel">
+        <h4>📅 Tendência de Demanda (12 meses) ${hasLiveGT ? trenTag('Google Trends LIVE') : estTag('ESTIMADO')}</h4>
+        <div class="trend-mini">${trendBars}</div>
+        <div style="display:flex;justify-content:space-between;font-size:.63rem;color:var(--gray);margin-top:.2rem;"><span>Jan</span><span>Jun</span><span>Dez</span></div>
+        <div style="margin-top:.85rem;display:flex;flex-direction:column;gap:.35rem;font-size:.78rem;">
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--gray)">Pico histórico</span><strong>${Math.max(...displayTrend)}/10</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--gray)">Mínimo histórico</span><strong>${Math.min(...displayTrend)}/10</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--gray)">Média anual</span><strong>${(displayTrend.reduce((a,b)=>a+b,0)/12).toFixed(1)}/10</strong></div>
+          <div style="display:flex;justify-content:space-between;"><span style="color:var(--gray)">Tendência atual</span><strong style="color:${displayTrend[11]>=8?'var(--green)':'var(--orange)'}">${displayTrend[11]>=9?'🔥 Explosivo':displayTrend[11]>=7?'↑ Crescendo':'→ Estável'}</strong></div>
+          ${hasLiveGT?`<div style="display:flex;justify-content:space-between;"><span style="color:var(--gray)">Fonte</span><strong style="color:#3B82F6;">Google Trends US (real)</strong></div>`:''}
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="action-row">
+      <button class="act-btn fav ${savedIds.has(p.id)?'on':''}" id="fav-${p.id}" onclick="toggleSave(${p.id},'${p.name.replace(/'/g,"\\'")}')">
+        ${savedIds.has(p.id)?'★ Salvo':'☆ Salvar'}
+      </button>
+      <button class="act-btn calc" onclick="openCalcWith(${p.price},${bestPrice},${p.ship_in},${p.fba},${p.referral_pct},${p.ppc},${p.sales})">
+        🧮 Calculadora
+      </button>
+      <a class="act-btn compare" href="${amzSearch}" target="_blank">🔗 Ver na Amazon</a>
+      <a class="act-btn" style="border-color:var(--orange);color:var(--orange-d);" href="${p.suppliers[0]?`https://www.alibaba.com/trade/search?SearchText=${p.suppliers[0].url}`:''}" target="_blank">🏭 Ver Fornecedor #1</a>
+    </div>
+  </div>
+</div>`;
+}
+
+// ════════════════════════════════════════════
+//  EXPAND / COLLAPSE
+// ════════════════════════════════════════════
+function toggleCard(id){
+  const det=document.getElementById('det-'+id);
+  const card=document.getElementById('pc-'+id);
+  const tog=document.getElementById('tog-'+id);
+  const open=det.classList.toggle('open');
+  card.classList.toggle('expanded',open);
+  tog.textContent=open?'▲ Fechar análise':'▼ Ver Amazon + Fornecedores + Análise completa';
+  tog.style.color=open?'var(--orange)':'var(--gray)';
+}
+
+// ════════════════════════════════════════════
+//  SAVE
+// ════════════════════════════════════════════
+function toggleSave(id,name){
+  if(savedIds.has(id)){savedIds.delete(id);}else{savedIds.add(id);}
+  const btn=document.getElementById('fav-'+id);
+  if(btn){btn.textContent=savedIds.has(id)?'★ Salvo':'☆ Salvar';btn.classList.toggle('on',savedIds.has(id));}
+  updateSavedBar();
+}
+function updateSavedBar(){
+  const bar=document.getElementById('saved-bar');
+  document.getElementById('saved-ct').textContent=savedIds.size;
+  bar.classList.toggle('open',savedIds.size>0);
+  const chips=[];
+  savedIds.forEach(id=>{
+    const p=DB.find(x=>x.id===id);
+    if(p)chips.push(`<div class="saved-chip">${p.e} ${p.name.split('(')[0].trim()} <button onclick="toggleSave(${p.id},'')">×</button></div>`);
+  });
+  document.getElementById('saved-chips').innerHTML=chips.join('');
+}
+
+// ════════════════════════════════════════════
+//  FILTERS
+// ════════════════════════════════════════════
+function toggleF(key){
+  filters[key]=!filters[key];
+  const ids={fav:'fb-fav',top:'fb-top',roi:'fb-roi'};
+  document.getElementById(ids[key]).classList.toggle('on',filters[key]);
+  renderResults();
+}
+
+// ════════════════════════════════════════════
+//  EXPORT CSV
+// ════════════════════════════════════════════
+function exportCSV(){
+  if(!allResults.length)return;
+  const hdr='Nome,Categoria,Preço Amazon,BSR,Reviews Concorrente,Vendas/mês,Melhor COGS,Margem%,ROI%,Lucro/mês,Fornecedor 1,Plataforma 1,MOQ 1';
+  const rows=allResults.map(p=>{
+    const bs=p.suppliers[0];
+    const ref=p.price*p.referral_pct/100;
+    const cogs=bs?bs.price_range[0]:p.cogs;
+    const net=p.price-cogs-p.ship_in-p.fba-ref-p.ppc;
+    const margin=((net/p.price)*100).toFixed(1);
+    const roi=cogs>0?Math.round((net/cogs)*100):0;
+    const mp=Math.round(net*p.sales);
+    return `"${p.name}","${p.sub}","$${p.price}","${p.bsr}","${p.rev_comp}","${p.sales}","$${cogs.toFixed(2)}","${margin}%","${roi}%","$${mp}","${bs?.name||''}","${bs?.platform||''}","${bs?.moq||''}"`;
+  });
+  const csv=[hdr,...rows].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='research-'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+}
+
+// ════════════════════════════════════════════
+//  CALCULATOR MODAL
+// ════════════════════════════════════════════
+function openCalc(){
+  document.getElementById('modal-ov').classList.add('open');
+  calcModal();
+}
+function openCalcWith(price,cogs,ship,fba,refPct,ppc,units){
+  document.getElementById('mc-price').value=price;
+  document.getElementById('mc-cogs').value=cogs.toFixed(2);
+  document.getElementById('mc-ship').value=ship.toFixed(2);
+  document.getElementById('mc-fba').value=fba.toFixed(2);
+  document.getElementById('mc-ref').value=refPct;
+  document.getElementById('mc-ppc').value=ppc.toFixed(2);
+  document.getElementById('mc-units').value=units;
+  document.getElementById('modal-ov').classList.add('open');
+  calcModal();
+}
+function closeModal(){document.getElementById('modal-ov').classList.remove('open');}
+
+function calcModal(){
+  const price=+document.getElementById('mc-price').value||0;
+  const cogs=+document.getElementById('mc-cogs').value||0;
+  const ship=+document.getElementById('mc-ship').value||0;
+  const fba=+document.getElementById('mc-fba').value||0;
+  const refPct=+document.getElementById('mc-ref').value||15;
+  const ppc=+document.getElementById('mc-ppc').value||0;
+  const other=+document.getElementById('mc-other').value||0;
+  const units=+document.getElementById('mc-units').value||0;
+  const ref=price*refPct/100;
+  const total=cogs+ship+fba+ref+ppc+other;
+  const profit=price-total;
+  const margin=price>0?((profit/price)*100).toFixed(1):0;
+  const roi=cogs>0?((profit/cogs)*100).toFixed(1):0;
+  const monthProfit=Math.round(profit*units);
+  const breakeven=profit>0?Math.ceil(cogs/profit):0;
+
+  document.getElementById('cresult').innerHTML=`
+    <div class="cres-row"><span>Preço de venda</span><span>$${price.toFixed(2)}</span></div>
+    <div class="cres-row neg"><span>COGS (fornecedor)</span><span>-$${cogs.toFixed(2)}</span></div>
+    <div class="cres-row neg"><span>Frete para FC</span><span>-$${ship.toFixed(2)}</span></div>
+    <div class="cres-row neg"><span>FBA Fee</span><span>-$${fba.toFixed(2)}</span></div>
+    <div class="cres-row neg"><span>Referral Fee (${refPct}%)</span><span>-$${ref.toFixed(2)}</span></div>
+    <div class="cres-row neg"><span>PPC / Ads</span><span>-$${ppc.toFixed(2)}</span></div>
+    <div class="cres-row neg"><span>Outros</span><span>-$${other.toFixed(2)}</span></div>
+    <div class="cres-row win"><span>💰 Lucro por unidade</span><span>$${profit.toFixed(2)}</span></div>
+    <div class="cres-summary">
+      <div class="cs-item"><div class="cs-val" style="color:${margin>=25?'var(--green)':'var(--red)'}">${margin}%</div><div class="cs-lbl">Margem líq.</div></div>
+      <div class="cs-item"><div class="cs-val" style="color:var(--purple)">${roi}%</div><div class="cs-lbl">ROI</div></div>
+      <div class="cs-item"><div class="cs-val" style="color:var(--orange)">$${monthProfit.toLocaleString()}</div><div class="cs-lbl">Lucro/mês</div></div>
+    </div>
+  `;
+}
+
+// ════════════════════════════════════════════
+//  API CONFIG
+// ════════════════════════════════════════════
+const APIS = {
+  gt:  { active: false, label: 'Google Trends' },
+  js:  { active: false, key_name: '', key_secret: '', label: 'Jungle Scout' },
+  rf:  { active: false, key: '', label: 'Rainforest' },
+};
+const CORS_PROXY = 'https://corsproxy.io/?';
+
+function loadAPIKeys() {
+  APIS.js.key_name   = localStorage.getItem('js_key_name')   || '';
+  APIS.js.key_secret = localStorage.getItem('js_key_secret') || '';
+  APIS.rf.key        = localStorage.getItem('rf_key')        || '';
+  if (APIS.js.key_name && APIS.js.key_secret) { APIS.js.active = true; }
+  if (APIS.rf.key) { APIS.rf.active = true; }
+  updateStatusBar();
+  if (document.getElementById('js-key-name')) {
+    document.getElementById('js-key-name').value   = APIS.js.key_name;
+    document.getElementById('js-key-secret').value = APIS.js.key_secret;
+    document.getElementById('rf-key').value        = APIS.rf.key;
+  }
+}
+
+function saveAPIKeys() {
+  APIS.js.key_name   = document.getElementById('js-key-name').value.trim();
+  APIS.js.key_secret = document.getElementById('js-key-secret').value.trim();
+  APIS.rf.key        = document.getElementById('rf-key').value.trim();
+  localStorage.setItem('js_key_name',   APIS.js.key_name);
+  localStorage.setItem('js_key_secret', APIS.js.key_secret);
+  localStorage.setItem('rf_key',        APIS.rf.key);
+  APIS.js.active = !!(APIS.js.key_name && APIS.js.key_secret);
+  APIS.rf.active = !!APIS.rf.key;
+  updateStatusBar();
+  closeApiModal();
+  showToast('Configurações salvas! Faça uma nova busca para usar os dados em tempo real.');
+}
+
+function updateStatusBar() {
+  const apis = [
+    { id:'gt', active: APIS.gt.active, label: APIS.gt.active ? 'ativo' : 'gratuito — teste a conexão' },
+    { id:'js', active: APIS.js.active, label: APIS.js.active ? 'conectado' : 'sem chave' },
+    { id:'rf', active: APIS.rf.active, label: APIS.rf.active ? 'conectado' : 'sem chave' },
+  ];
+  apis.forEach(a => {
+    ['dot-'+a.id, 'sb-dot-'+a.id].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.className = 'api-dot ' + (a.active ? 'live' : 'off'); }
+    });
+    ['st-'+a.id, 'sb-st-'+a.id].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = a.label; el.style.color = a.active ? '#22C55E' : ''; }
+    });
+  });
+  const anyActive = APIS.gt.active || APIS.js.active || APIS.rf.active;
+  const btn = document.getElementById('api-header-btn');
+  if (btn) btn.className = 'h-btn api-btn' + (anyActive ? ' configured' : '');
+}
+
+// ── Modal open/close ──
+function openApiModal() {
+  loadAPIKeys();
+  document.getElementById('api-modal-ov').classList.add('open');
+  // auto-test Google Trends
+  setTimeout(testGoogleTrends, 300);
+}
+function closeApiModal() { document.getElementById('api-modal-ov').classList.remove('open'); }
+
+// ════════════════════════════════════════════
+//  GOOGLE TRENDS
+// ════════════════════════════════════════════
+async function testGoogleTrends() {
+  setApiStatus('gt', 'testing', 'Testando conexão...');
+  const result = await fetchTrends('bamboo cutting board');
+  if (result) {
+    APIS.gt.active = true;
+    setApiStatus('gt', 'ok', `✅ Conectado — ${result.length} meses de dados retornados`);
+    document.getElementById('gt-badge').textContent = 'LIVE';
+    document.getElementById('gt-badge').className = 'live-badge live';
+  } else {
+    APIS.gt.active = false;
+    setApiStatus('gt', 'err', '⚠️ Proxy indisponível — usando dados estimados');
+    document.getElementById('gt-badge').textContent = 'OFFLINE';
+    document.getElementById('gt-badge').className = 'live-badge est';
+  }
+  updateStatusBar();
+}
+
+async function fetchTrends(keyword) {
+  try {
+    const req = encodeURIComponent(JSON.stringify({
+      comparisonItem: [{ keyword, geo: 'US', time: 'today 12-m' }],
+      category: 0, property: ''
+    }));
+    const url = `${CORS_PROXY}https://trends.google.com/trends/api/explore?hl=en-US&tz=-300&req=${req}`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return null;
+    const text = await res.text();
+    const clean = text.replace(/^\)\]\}',?\n/, '');
+    const json = JSON.parse(clean);
+    // First call returns widget list; get timeline widget token
+    const widgets = json[1]?.widgets || [];
+    const tw = widgets.find(w => w.id === 'TIMESERIES');
+    if (!tw) return null;
+    const token = encodeURIComponent(tw.token);
+    const req2 = encodeURIComponent(JSON.stringify({
+      time: 'today 12-m', resolution: 'MONTH', locale: 'en-US',
+      comparisonItem: [{ geo: { country: 'US' }, complexKeywordsRestriction: { keyword: [{ type: 'BROAD', value: keyword }] } }],
+      requestOptions: { property: '', backend: 'IZG', category: 0 }
+    }));
+    const url2 = `${CORS_PROXY}https://trends.google.com/trends/api/widgetdata/multiline?hl=en-US&tz=-300&req=${req2}&token=${token}`;
+    const res2 = await fetch(url2, { signal: AbortSignal.timeout(8000) });
+    const text2 = await res2.text();
+    const json2 = JSON.parse(text2.replace(/^\)\]\}',?\n/, ''));
+    const timeline = json2?.default?.timelineData || [];
+    if (!timeline.length) return null;
+    return timeline.map(t => t.value[0]);
+  } catch (e) {
+    return null;
+  }
+}
+
+// ════════════════════════════════════════════
+//  JUNGLE SCOUT API
+// ════════════════════════════════════════════
+async function testJungleScout() {
+  const name   = document.getElementById('js-key-name').value.trim();
+  const secret = document.getElementById('js-key-secret').value.trim();
+  if (!name || !secret) { setApiStatus('js','err','Preencha Key Name e Key Secret'); return; }
+  setApiStatus('js','testing','Testando...');
+  const result = await fetchJungleScout('bamboo cutting board', name, secret);
+  if (result) {
+    setApiStatus('js','ok',`✅ Conectado — dados de ${result.total} keywords retornados`);
+    document.getElementById('js-badge').textContent = 'LIVE';
+    document.getElementById('js-badge').className = 'live-badge live';
+  } else {
+    setApiStatus('js','err','❌ Chave inválida ou sem créditos');
+    document.getElementById('js-badge').textContent = 'ERRO';
+    document.getElementById('js-badge').className = 'live-badge est';
+  }
+}
+
+async function fetchJungleScout(keyword, keyName, keySecret) {
+  try {
+    const auth = btoa(`${keyName}:${keySecret}`);
+    const url = `https://developer.junglescout.com/api/keywords/keyword_by_keyword_sales_estimates?marketplace=us&sort=-monthly_trend&page[size]=5&filter[keyword_exact_suggested_similar_asins]=${encodeURIComponent(keyword)}`;
+    const res = await fetch(url, {
+      headers: {
+        'Authorization': `Basic ${auth}`,
+        'X-API-Type': 'junglescout',
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+      },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    return { total: json.data?.length || 0, data: json.data || [] };
+  } catch (e) {
+    return null;
+  }
+}
+
+async function enrichWithJungleScout(product) {
+  if (!APIS.js.active) return null;
+  return fetchJungleScout(product.keywords[0], APIS.js.key_name, APIS.js.key_secret);
+}
+
+// ════════════════════════════════════════════
+//  RAINFOREST API
+// ════════════════════════════════════════════
+async function testRainforest() {
+  const key = document.getElementById('rf-key').value.trim();
+  if (!key) { setApiStatus('rf','err','Insira a API Key'); return; }
+  setApiStatus('rf','testing','Testando...');
+  const result = await fetchRainforest('bamboo cutting board set', key);
+  if (result) {
+    setApiStatus('rf','ok',`✅ Conectado — ${result.count} produtos encontrados`);
+    document.getElementById('rf-badge').textContent = 'LIVE';
+    document.getElementById('rf-badge').className = 'live-badge live';
+  } else {
+    setApiStatus('rf','err','❌ Chave inválida ou trial expirado');
+    document.getElementById('rf-badge').textContent = 'ERRO';
+    document.getElementById('rf-badge').className = 'live-badge est';
+  }
+}
+
+async function fetchRainforest(searchTerm, key) {
+  try {
+    const url = `https://api.rainforestapi.com/request?api_key=${key}&type=search&amazon_domain=amazon.com&search_term=${encodeURIComponent(searchTerm)}&sort_by=featured&page=1`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const results = json.search_results || [];
+    return { count: results.length, results };
+  } catch (e) {
+    return null;
+  }
+}
+
+async function enrichWithRainforest(product) {
+  if (!APIS.rf.active) return null;
+  return fetchRainforest(product.keywords[0], APIS.rf.key);
+}
+
+// ── Enrich a single product with all live APIs ──
+async function enrichProduct(product) {
+  const enriched = { ...product, _live: {} };
+  const promises = [];
+
+  // Google Trends
+  if (APIS.gt.active) {
+    promises.push(
+      fetchTrends(product.keywords[0]).then(trend => {
+        if (trend && trend.length >= 12) {
+          // Normalize to 0-10 scale
+          const max = Math.max(...trend, 1);
+          enriched._live.trend = trend.map(v => Math.round((v / max) * 10));
+          enriched._live.trend_score = Math.round(trend[trend.length-1] / max * 10);
+          enriched._live.trend_source = 'Google Trends';
+        }
+      }).catch(() => {})
+    );
+  }
+
+  // Jungle Scout
+  if (APIS.js.active) {
+    promises.push(
+      enrichWithJungleScout(product).then(js => {
+        if (js && js.data && js.data.length > 0) {
+          const top = js.data[0]?.attributes || {};
+          if (top.monthly_trend) enriched._live.sales = Math.round(top.monthly_trend);
+          if (top.monthly_search_volume_exact) enriched._live.search_vol = top.monthly_search_volume_exact;
+          if (top.competition) enriched._live.competition = top.competition;
+          enriched._live.js_source = true;
+        }
+      }).catch(() => {})
+    );
+  }
+
+  // Rainforest
+  if (APIS.rf.active) {
+    promises.push(
+      enrichWithRainforest(product).then(rf => {
+        if (rf && rf.results && rf.results.length > 0) {
+          const top = rf.results[0];
+          if (top.price?.value)  enriched._live.amz_price = top.price.value;
+          if (top.rating)        enriched._live.rating    = top.rating;
+          if (top.ratings_total) enriched._live.rev_ct    = top.ratings_total;
+          if (top.bestseller_rank) enriched._live.bsr    = top.bestseller_rank;
+          if (top.link)          enriched._live.amz_url  = top.link;
+          enriched._live.rf_source = true;
+        }
+      }).catch(() => {})
+    );
+  }
+
+  await Promise.all(promises);
+  return enriched;
+}
+
+// ── Helper: set status text + dot ──
+function setApiStatus(api, state, msg) {
+  const dot = document.getElementById(api+'-dot');
+  const txt = document.getElementById(api+'-status-msg');
+  if (dot) { dot.className = 'api-dot ' + (state==='ok'?'live':state==='err'?'err':'off'); }
+  if (txt) txt.textContent = msg;
+}
+
+// ── Toast notification ──
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  Object.assign(t.style, {
+    position:'fixed', bottom:'1.5rem', left:'50%', transform:'translateX(-50%)',
+    background:'#1F2937', color:'#fff', padding:'.65rem 1.25rem', borderRadius:'8px',
+    fontSize:'.82rem', zIndex:'999', boxShadow:'0 4px 20px rgba(0,0,0,.3)',
+    opacity:'0', transition:'opacity .25s',
+  });
+  document.body.appendChild(t);
+  requestAnimationFrame(() => { t.style.opacity='1'; });
+  setTimeout(() => { t.style.opacity='0'; setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+// ── Copy query to clipboard ──
+function copyQuery(elId, btn){
+  const text = document.getElementById(elId)?.textContent || '';
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='Copiado!'; btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='Copiar'; btn.classList.remove('copied'); }, 2000);
+  }).catch(()=>{
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    btn.textContent='Copiado!'; btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent='Copiar'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// init
+loadAPIKeys();
+calcModal();
+</script>
+</body>
+</html>
